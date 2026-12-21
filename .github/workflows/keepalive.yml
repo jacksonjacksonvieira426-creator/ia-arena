@@ -1,0 +1,10 @@
+name: Manter Supabase ativo
+on:
+  schedule:
+    - cron: '0 12 * * 1,4'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -sS -H "apikey: sb_publishable_HFvVY7oK4_9rVlDpnvEAcQ_aS_FEq59" "https://bwnjmmjwcwuobvgjnhsc.supabase.co/rest/v1/ranking?select=user_id&limit=1"

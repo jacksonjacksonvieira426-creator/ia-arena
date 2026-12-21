@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IA Arena</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b0d1a">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IA Arena">
+<meta name="description" content="Jogue, crie e dispute com IAs reais: Claude, Gemini, GPT e mais.">
+<style>
+:root{--bg:#141226;--pn:#1e1b38;--ln:#322e58;--tx:#f1efff;--mt:#9a95c4;--red:#ff4d5e;--blue:#3db8ff;--gold:#ffc542}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 "Trebuchet MS",system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px}
+h1{font-size:22px;margin:0;letter-spacing:-.5px}
+#coins{color:var(--gold);font-weight:700}
+nav{display:flex;gap:6px;padding:0 12px}
+nav button{flex:1}
+button,select,input,textarea{font:inherit;color:var(--tx);background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:12px;width:100%}
+button{cursor:pointer;width:auto}
+nav button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+button.go{width:100%;background:var(--red);border-color:var(--red);font-weight:700;margin-top:12px}
+main{padding:8px 12px 24px}
+.box{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:12px;margin:10px 0}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
+.vs b{padding-bottom:12px;color:var(--mt)}
+.ca{border-left:4px solid var(--red)}.cb{border-left:4px solid var(--blue)}
+label{display:block;color:var(--mt);font-size:13px;margin:10px 0 4px}
+.ans{white-space:pre-wrap;font-size:14px;color:#d8d5f5}
+.win{color:var(--gold);font-weight:700}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+small{color:var(--mt)}
+details{background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;margin:8px 0}summary{font-weight:700;cursor:pointer}li{margin:4px 0}code{color:var(--gold);word-break:break-all}
+.grid i{position:relative}.hit{animation:sh .3s}@keyframes sh{25%{transform:translateX(-4px);background:#ff4d5e55}75%{transform:translateX(4px)}}
+.dmg{position:absolute;top:-4px;font-size:13px;color:var(--gold);animation:up .7s forwards}@keyframes up{to{transform:translateY(-16px);opacity:0}}
+.hpb{height:8px;background:var(--ln);border-radius:4px;margin:2px 0 8px;overflow:hidden}.hpb i{display:block;height:100%;transition:width .3s}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--gold);color:#141226;padding:10px 14px;border-radius:10px;z-index:9;font-weight:700}
+nav{flex-wrap:wrap}nav button{flex:1 1 22%;padding:10px 2px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.grid i{aspect-ratio:1;background:var(--pn);border:1px solid var(--ln);border-radius:6px;display:grid;place-items:center;font-style:normal;font-size:22px}
+#pad button{font-size:22px}
+
+:root{--bg:#0b0d1a;--pn:#151a2e;--ln:#252c4a;--mt:#8f97bd;--tx:#f1f3ff}
+body{background:radial-gradient(1100px 560px at 50% -8%,#1d2250 0,#0b0d1a 62%) fixed;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+header{padding:12px 16px}.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.4px}.brand svg{width:34px;height:34px;border-radius:9px}
+#coins{background:var(--pn);border:1px solid var(--ln);padding:6px 12px;border-radius:999px;font-size:14px;font-weight:600;color:var(--gold)}
+button,select,input,textarea{border-radius:12px;background:#10142a}
+.box{background:linear-gradient(180deg,#181e38,#131830);border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.28)}
+button.go{background:linear-gradient(135deg,#7c5cff,#3db8ff);border:0;color:#fff;border-radius:14px;box-shadow:0 6px 18px rgba(80,120,255,.35)}
+button.go:disabled{opacity:.5}
+input:focus,select:focus,textarea:focus{outline:2px solid #7c5cff55;border-color:#7c5cff}
+nav#bar{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:nowrap;gap:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:rgba(14,17,34,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--ln);z-index:5}
+nav#bar button{flex:1;width:auto;background:none;border:0;color:var(--mt);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11px;font-weight:600;box-shadow:none}
+nav#bar button.on{color:#fff}nav#bar button.on svg{color:#9d8bff}
+#sub{display:flex;gap:8px;overflow-x:auto;padding:2px 12px 8px;scrollbar-width:none}#sub::-webkit-scrollbar{display:none}
+#sub button{flex:none;width:auto;padding:8px 14px;border-radius:999px;font-size:14px;color:var(--mt)}
+#sub button.on{background:linear-gradient(135deg,#7c5cff,#3db8ff);border-color:transparent;color:#fff;font-weight:700}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.card2{width:auto;text-align:left;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:16px;background:linear-gradient(180deg,#181e38,#131830)}
+.card2 b{font-size:15px}.card2 small{color:var(--mt);font-size:12px}
+.ci{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff}.ci svg{width:22px;height:22px}
+.mis{display:flex;justify-content:space-between;font-size:14px;padding:3px 0}.mis span{color:var(--gold)}
+.cta{border:1px solid #7c5cff88}
+#toast{bottom:92px}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#12152f"/><circle cx="26" cy="32" r="13" fill="none" stroke="#ff4d5e" stroke-width="5"/><circle cx="38" cy="32" r="13" fill="none" stroke="#3db8ff" stroke-width="5"/><path d="M32 24l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#ffc542"/></svg><span>IA Arena</span></div><span id="coins"></span></header>
+<div id="sub"></div>
+<main id="v"></main>
+<nav id="bar"></nav>
+
+<script src="vendor/peerjs.min.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const S = JSON.parse(localStorage.getItem('iaarena') || '{"keys":{},"models":{},"coins":1000,"elo":{},"log":[]}');
+const save = () => localStorage.setItem('iaarena', JSON.stringify(S));
+S.urls = S.urls || {}; S.custom = S.custom || [];
+
+async function post(url, headers, body) {
+  const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error?.message || j.error || r.status);
+  return j;
+}
+const openai = (url) => async (k, m, p, mt) =>
+  (await post(url, { authorization: 'Bearer ' + k }, { model: m, max_tokens: mt || 600, messages: [{ role: 'user', content: p }] })).choices[0].message.content;
+
+const AI = {
+  claude: { n: 'Claude', m: 'claude-haiku-5-5', ask: async (k, m, p, mt) =>
+    (await post('https://api.anthropic.com/v1/messages',
+      { 'x-api-key': k, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      { model: m, max_tokens: mt || 600, messages: [{ role: 'user', content: p }] })).content[0].text },
+  gemini: { n: 'Gemini', m: 'gemini-2.5-flash', ask: async (k, m, p, mt) =>
+    (await post(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${k}`, {},
+      { contents: [{ parts: [{ text: p }] }], ...(mt ? { generationConfig: { maxOutputTokens: mt } } : {}) })).candidates[0].content.parts[0].text },
+  gpt: { n: 'GPT', m: 'gpt-4o-mini', ask: openai('https://api.openai.com/v1/chat/completions') },
+  deepseek: { n: 'DeepSeek', m: 'deepseek-chat', ask: openai('https://api.deepseek.com/chat/completions') }
+};
+const OA = (id, n, m, url, free) => ({ n, m, url, free, ask: (k, mm, p, mt) => openai(S.urls[id] || url)(k, mm, p, mt) });
+AI.gemini.free = 1;
+Object.assign(AI, {
+  groq: OA('groq', 'Groq (Llama)', 'llama-3.3-70b-versatile', 'https://api.groq.com/openai/v1/chat/completions', 1),
+  openrouter: OA('openrouter', 'OpenRouter', 'meta-llama/llama-3.3-70b-instruct:free', 'https://openrouter.ai/api/v1/chat/completions', 1),
+  cerebras: OA('cerebras', 'Cerebras', 'llama-3.3-70b', 'https://api.cerebras.ai/v1/chat/completions', 1),
+  mistral: OA('mistral', 'Mistral', 'mistral-small-latest', 'https://api.mistral.ai/v1/chat/completions', 1),
+  hf: OA('hf', 'Hugging Face', 'meta-llama/Llama-3.3-70B-Instruct', 'https://router.huggingface.co/v1/chat/completions', 1),
+  cohere: OA('cohere', 'Cohere', 'command-a-03-2025', 'https://api.cohere.ai/compatibility/v1/chat/completions', 1),
+  xai: OA('xai', 'Grok (xAI)', 'grok-4', 'https://api.x.ai/v1/chat/completions'),
+  ollama: OA('ollama', 'Ollama / LM Studio (local)', 'llama3.2', 'http://192.168.0.10:11434/v1/chat/completions', 1)
+});
+const ids = Object.keys(AI);
+const reg = c => { AI[c.id] = OA(c.id, c.n, c.m, c.u); if (!ids.includes(c.id)) ids.push(c.id); };
+S.custom.forEach(reg);
+const model = i => S.models[i] || AI[i].m;
+const run = async (i, p, mt) => { try { return await AI[i].ask(S.keys[i], model(i), p, mt); } catch (e) { return '[erro] ' + e.message; } };
+
+const DESAFIOS = [
+  'Explique buracos negros em 3 frases para uma criança de 8 anos.',
+  'Escreva um poema de 4 versos sobre pizza.',
+  'Invente uma piada original e engraçada sobre programadores.',
+  'Se 3 gatos pegam 3 ratos em 3 minutos, quantos gatos pegam 100 ratos em 100 minutos? Explique.',
+  'Dê um plano de 3 lances para vencer no xadrez com as brancas.'
+];
+
+function head() { $('#coins').textContent = 'Nv ' + lvl(S.xp || 0) + ' · 🪙 ' + S.coins + (window.gpOn ? ' 🎮' : ''); }
+const ic = p => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ICO = {
+  inicio: ic('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>'),
+  jogar: ic('<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r=".8" fill="currentColor"/><circle cx="18.5" cy="14" r=".8" fill="currentColor"/>'),
+  estudio: ic('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z"/>'),
+  online: ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3.3 3.2 3.3 14.8 0 18M12 3c-3.3 3.2-3.3 14.8 0 18"/>'),
+  perfil: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/>'),
+  duelo: ic('<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
+  mapa: ic('<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'),
+  quiz: ic('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7"/><circle cx="12" cy="17" r=".7" fill="currentColor"/>')
+};
+const ROT = { inicio: 'Início', bat: 'Batalha', arena: 'Duelo de texto', jogos: 'Minijogos', mapa: 'Mapa', estudio: 'Criar', chat: 'Chat com IAs', agente: 'Agente MCP', online: 'Sala 1 contra 1', nuvem: 'Nuvem', rank: 'Ranking', cfg: 'Chaves', ajuda: 'Ajuda' };
+const GRUPOS = [{ k: 'ini', n: 'Início', i: ICO.inicio, t: ['inicio'] }, { k: 'jog', n: 'Jogar', i: ICO.jogar, t: ['bat', 'arena', 'jogos', 'mapa'] }, { k: 'est', n: 'Estúdio', i: ICO.estudio, t: ['estudio', 'chat', 'agente'] },
+  { k: 'onl', n: 'Online', i: ICO.online, t: ['online', 'nuvem'] }, { k: 'per', n: 'Perfil', i: ICO.perfil, t: ['rank', 'cfg', 'ajuda'] }];
+const CARDS = [['bat', 'Batalha', 'IAs lutam no mapa', ICO.jogar, '#ff4d5e,#ff8a3d'], ['estudio', 'Estúdio', 'A IA cria jogos, imagens e sons', ICO.estudio, '#7c5cff,#3db8ff'], ['online', 'Duelo online', '1 contra 1 com amigos', ICO.online, '#2fbf71,#3db8ff'],
+  ['arena', 'Duelo de texto', 'Duas IAs, um juiz', ICO.duelo, '#ffc542,#ff8a3d'], ['jogos', 'Minijogos', 'Quiz, reflexo e mais', ICO.quiz, '#b46cff,#ff4d9a'], ['mapa', 'Mapas', 'Crie e peça para a IA', ICO.mapa, '#3db8ff,#2fbf71']];
+const HERO = `<svg viewBox="0 0 360 150" style="width:100%;display:block;border-radius:18px"><defs><linearGradient id="hb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d2275"/><stop offset="1" stop-color="#0f2f66"/></linearGradient><radialGradient id="hg"><stop offset="0" stop-color="#ffc542" stop-opacity=".85"/><stop offset="1" stop-color="#ffc542" stop-opacity="0"/></radialGradient></defs>
+<rect width="360" height="150" fill="url(#hb)"/><circle cx="180" cy="72" r="62" fill="url(#hg)"/><g fill="#fff" opacity=".6"><circle cx="30" cy="24" r="1.5"/><circle cx="64" cy="112" r="1.2"/><circle cx="318" cy="30" r="1.6"/><circle cx="290" cy="118" r="1.2"/><circle cx="240" cy="16" r="1"/></g>
+<g transform="translate(62 38)"><rect width="66" height="66" rx="19" fill="#ff4d5e"/><rect x="14" y="23" width="13" height="11" rx="5" fill="#fff"/><rect x="39" y="23" width="13" height="11" rx="5" fill="#fff"/><rect x="21" y="44" width="24" height="5" rx="2.5" fill="#fff" opacity=".85"/><path d="M33 0v-9" stroke="#ff4d5e" stroke-width="4" stroke-linecap="round"/><circle cx="33" cy="-11" r="3.5" fill="#ffc542"/></g>
+<g transform="translate(232 38)"><rect width="66" height="66" rx="19" fill="#3db8ff"/><rect x="14" y="23" width="13" height="11" rx="5" fill="#fff"/><rect x="39" y="23" width="13" height="11" rx="5" fill="#fff"/><rect x="21" y="44" width="24" height="5" rx="2.5" fill="#fff" opacity=".85"/><path d="M33 0v-9" stroke="#3db8ff" stroke-width="4" stroke-linecap="round"/><circle cx="33" cy="-11" r="3.5" fill="#ffc542"/></g>
+<path d="M189 48l-15 28h13l-7 24 21-32h-14l8-20z" fill="#ffc542"/><text x="180" y="136" text-anchor="middle" fill="#fff" font-size="14" font-weight="800" font-family="system-ui,sans-serif" letter-spacing="1">QUEM É A MELHOR IA?</text></svg>`;
+function inicio() {
+  const sem = !Object.values(S.keys).some(Boolean), d = dia(), x = S.xp || 0, n = lvl(x), ini = 50 * (n - 1) ** 2, fim = 50 * n ** 2, p = Math.round((x - ini) / (fim - ini) * 100);
+  $('#v').innerHTML = `${HERO}
+  ${sem ? '<div class="box cta"><b>Comece por aqui</b><p>Cole a chave de uma IA para jogar. Há opções grátis, como Gemini e Groq.</p><button class="go" id="ic" style="margin-top:0">Configurar chaves</button></div>' : ''}
+  <div class="box"><div class="row" style="align-items:center"><b>Nível ${n}</b><span style="text-align:right;color:var(--mt)">${x} XP</span></div><div class="hpb"><i style="width:${p}%;background:linear-gradient(90deg,#ffc542,#ff8a3d)"></i></div>
+  <b style="font-size:13px;color:var(--mt)">MISSÕES DE HOJE</b>${MIS.map(m => `<div class="mis"><span style="color:var(--tx)">${d.ok[m.k] ? '✅' : '⬜'} ${m.t}</span><span>+${m.p} 🪙</span></div>`).join('')}</div>
+  <div class="cards">${CARDS.map(c => `<button class="card2" data-t="${c[0]}"><span class="ci" style="background:linear-gradient(135deg,${c[4]})">${c[3]}</span><b>${c[1]}</b><small>${c[2]}</small></button>`).join('')}</div>`;
+  $('#v').querySelectorAll('.card2').forEach(b => b.onclick = () => tab(b.dataset.t));
+  if ($('#ic')) $('#ic').onclick = () => tab('cfg');
+}
+function tab(t) {
+  const g = GRUPOS.find(x => x.t.includes(t)) || GRUPOS[0];
+  $('#bar').innerHTML = GRUPOS.map(x => `<button data-g="${x.k}" class="${x === g ? 'on' : ''}">${x.i}<span>${x.n}</span></button>`).join('');
+  $('#bar').querySelectorAll('button').forEach(b => b.onclick = () => tab(GRUPOS.find(x => x.k == b.dataset.g).t[0]));
+  $('#sub').innerHTML = g.t.length > 1 ? g.t.map(k => `<button data-t="${k}" class="${k == t ? 'on' : ''}">${ROT[k]}</button>`).join('') : '';
+  $('#sub').querySelectorAll('button').forEach(b => b.onclick = () => tab(b.dataset.t));
+  scrollTo(0, 0); ({ inicio, loja, chat, estudio, nuvem, ajuda, arena, bat: batalha, mapa, online, jogos, agente, rank, cfg })[t]();
+}
+
+const opts = sel => ids.map((i, n) => `<option value="${i}" ${n === sel ? 'selected' : ''}>${AI[i].n}</option>`).join('');
+
+function arena() {
+  $('#v').innerHTML = `
+  <div class="vs">
+    <div><label>Canto vermelho</label><select id="a">${opts(0)}</select></div><b>VS</b>
+    <div><label>Canto azul</label><select id="b">${opts(1)}</select></div>
+  </div>
+  <label>Desafio</label>
+  <select id="d">${DESAFIOS.map((d, n) => `<option value="${n}">${d.slice(0, 48)}…</option>`).join('')}<option value="x">Escrever o meu…</option></select>
+  <textarea id="p" rows="2" placeholder="Seu desafio" style="display:none;margin-top:8px"></textarea>
+  <label>Aposta</label>
+  <div class="row"><select id="side"><option value="">Só assistir</option><option value="a">No vermelho</option><option value="b">No azul</option></select>
+  <input id="amt" type="number" min="0" value="100"></div>
+  <button class="go" id="fight">Lutar</button>
+  <div id="out"></div>`;
+  $('#d').onchange = () => $('#p').style.display = $('#d').value === 'x' ? 'block' : 'none';
+  $('#fight').onclick = fight;
+}
+
+async function fight() {
+  const a = o ? o.a : $('#a').value, b = o ? o.b : $('#b').value, side = o ? '' : $('#side').value, amt = side ? Math.max(0, +$('#amt').value || 0) : 0;
+  const prompt = $('#d').value === 'x' ? $('#p').value.trim() : DESAFIOS[$('#d').value];
+  const out = $('#out');
+  if (!prompt) return out.textContent = 'Escreva um desafio.';
+  if (a === b) return out.textContent = 'Escolha duas IAs diferentes.';
+  const sem = [a, b].filter(i => !S.keys[i]).map(i => AI[i].n);
+  if (sem.length) return out.textContent = 'Falta a chave de: ' + sem.join(', ') + ' (aba Chaves).';
+  if (amt > S.coins) return out.textContent = 'Moedas insuficientes.';
+
+  out.textContent = '⚔️ As IAs estão lutando…';
+  const [ra, rb] = await Promise.all([run(a, prompt), run(b, prompt)]);
+
+  // Juiz: uma terceira IA com chave, se houver; senão, sorteia uma das duas
+  const outras = ids.filter(i => i !== a && i !== b && S.keys[i]);
+  const juiz = outras.length ? outras[Math.floor(Math.random() * outras.length)] : [a, b][Math.floor(Math.random() * 2)];
+  const jp = `Você é juiz de um duelo entre IAs. Desafio: "${prompt}"\n\nResposta A:\n${ra}\n\nResposta B:\n${rb}\n\nDê nota de 0 a 10 para cada uma (precisão, clareza, criatividade). Responda SOMENTE com JSON: {"a":n,"b":n,"why":"motivo em 1 frase"}`;
+  const jr = await run(juiz, jp);
+  let sa = 0, sb = 0, why = 'Juiz não respondeu em JSON.';
+  try { const j = JSON.parse(jr.match(/\{[\s\S]*\}/)[0]); sa = +j.a; sb = +j.b; why = j.why; } catch (e) {}
+
+  const w = sa > sb ? 'a' : sb > sa ? 'b' : '';
+  if (side && w) S.coins += side === w ? amt : -amt;
+  if (w && side === w) S.vit = (S.vit || 0) + 1;
+  if (w) {
+    const ea = S.elo[a] ?? 1000, eb = S.elo[b] ?? 1000, ex = 1 / (1 + 10 ** ((eb - ea) / 400)), r = w === 'a' ? 1 : 0;
+    S.elo[a] = Math.round(ea + 32 * (r - ex)); S.elo[b] = Math.round(eb + 32 * ((1 - r) - (1 - ex)));
+  }
+  save(); head(); cloudSync(w ? (w === 'a' ? a : b) : null, w ? (w === 'a' ? b : a) : null);
+
+  const card = (c, i, txt, sc, me) => `<div class="box ${c}"><b>${AI[i].n}</b> — nota ${sc} ${w === me ? '<span class="win">🏆 venceu</span>' : ''}<div class="ans"></div></div>`;
+  out.innerHTML = card('ca', a, '', sa, 'a') + card('cb', b, '', sb, 'b') +
+    `<div class="box"><small>Juiz: ${AI[juiz].n}${outras.length ? '' : ' (sem terceira IA, juiz não é neutro)'}</small><br>${''}<span id="why"></span><br><b id="res"></b></div>`;
+  const ans = out.querySelectorAll('.ans'); ans[0].textContent = ra; ans[1].textContent = rb;
+  $('#why').textContent = why;
+  $('#res').textContent = !w ? 'Empate. Aposta devolvida.' : !side ? '' : side === w ? `Você ganhou ${amt} moedas!` : `Você perdeu ${amt} moedas.`;
+}
+
+function rank() {
+  const l = ['eu', ...ids].map(i => [i, S.elo[i] ?? 1000]).sort((x, y) => y[1] - x[1]);
+  $('#v').innerHTML = perfilHtml() + l.map(([i, e], n) => `<div class="box row"><span>${n + 1}º ${nm(i)}</span><b style="text-align:right">${e}</b></div>`).join('') +
+    '<small>Pontuação Elo, calculada pelos duelos que você já assistiu.</small>';
+}
+
+function cfg() {
+  $('#v').innerHTML = '<small>As chaves ficam salvas só neste celular e são enviadas apenas para a API de cada IA.</small>' +
+    ids.filter(i => i !== 'pro').map(i => `<div class="box"><b>${AI[i].n}</b>${AI[i].free ? ' <small>(tem plano grátis)</small>' : ''}
+      <label>Chave de API</label><input data-k="${i}" type="password" value="${S.keys[i] || ''}" placeholder="cole a chave aqui">
+      <label>Modelo</label><input data-m="${i}" value="${model(i)}">${AI[i].url ? `<label>URL da API</label><input data-u="${i}" value="${S.urls[i] || AI[i].url}">` : ''}</div>`).join('') +
+    `<div class="box"><b>Adicionar outra IA</b><br><small>Qualquer serviço compatível com OpenAI (Together, Perplexity, LM Studio…)</small><label>Nome</label><input id="cn"><label>URL (…/v1/chat/completions)</label><input id="cu"><label>Modelo</label><input id="cm"><button id="ca" style="margin-top:8px">Adicionar</button></div>` + `<div class="box"><b>Servidor MCP</b><label>URL (HTTP)</label><input id="mu" value="${S.mcp?.url || ''}" placeholder="https://..."><label>Token (opcional)</label><input id="mt" type="password" value="${S.mcp?.tok || ''}"></div>` + `<div class="box"><b>Perfil e save</b><label>Seu nome</label><input id="pn" value="${S.nome || ''}" placeholder="Jogador"><label>Seu ícone na batalha</label><select id="sk">${[...new Set(['', '🦊', '🐲', '🤖', '👾', '🐱', S.skin || ''])].map(e => `<option value="${e}" ${S.skin == e ? 'selected' : ''}>${e || '🔴 padrão'}</option>`).join('')}</select><label>Som e vibração</label><select id="mu2"><option value="">Ligados</option><option value="1" ${S.mute ? 'selected' : ''}>Desligados</option></select><div class="row" style="margin-top:10px"><button id="bx">Copiar save</button><button id="bi">Colar save</button><button id="bz">Zerar</button></div><textarea id="bt" rows="2" placeholder="o código do save aparece aqui"></textarea></div>` + '<button class="go" id="sv" style="background:var(--blue);border-color:var(--blue);color:#06121a">Salvar</button>';
+  $('#bx').onclick = () => { const { keys, mcp, sess, ...r } = S; const t = btoa(unescape(encodeURIComponent(JSON.stringify(r)))); $('#bt').value = t; navigator.clipboard?.writeText(t).catch(() => {}); };
+  $('#bi').onclick = () => { try { Object.assign(S, JSON.parse(decodeURIComponent(escape(atob($('#bt').value.trim()))))); save(); location.reload(); } catch (e) { $('#bt').value = 'Código inválido.'; } };
+  $('#bz').onclick = () => { const z = $('#bz'); if (!z.dataset.c) { z.dataset.c = 1; z.textContent = 'Toque de novo'; return; } localStorage.setItem('iaarena', JSON.stringify({ keys: S.keys, models: S.models, urls: S.urls, custom: S.custom, mcp: S.mcp, coins: 1000, elo: {}, log: [] })); location.reload(); };
+  $('#ca').onclick = () => { const n = $('#cn').value.trim(), u = $('#cu').value.trim(), m = $('#cm').value.trim(); if (!n || !u || !m) return; const c = { id: 'c' + Date.now(), n, u, m }; S.custom.push(c); reg(c); save(); cfg(); };
+  $('#sv').onclick = () => {
+    document.querySelectorAll('[data-k]').forEach(e => S.keys[e.dataset.k] = e.value.trim());
+    document.querySelectorAll('[data-m]').forEach(e => S.models[e.dataset.m] = e.value.trim());
+    document.querySelectorAll('[data-u]').forEach(e => S.urls[e.dataset.u] = e.value.trim());
+    S.nome = $('#pn').value.trim(); S.skin = $('#sk').value; S.mute = $('#mu2').value;
+    S.mcp = { url: $('#mu').value.trim(), tok: $('#mt').value.trim() }; save(); $('#sv').textContent = 'Salvo ✓';
+  };
+}
+
+const N = 7;
+S.map = S.map || Array.from({ length: N }, (_, y) => Array.from({ length: N }, (_, x) => x == 3 && y == 3 ? 2 : x == 3 && y >= 1 && y <= 5 ? 1 : 0));
+const nm = i => i === 'eu' ? (conn?.open ? 'Anfitrião' : 'Você') : i === 'net' ? 'Convidado' : AI[i].n;
+const gridHtml = (f, g) => g.map((r, y) => r.map((c, x) => {
+  const p = f ? f.findIndex(q => q.x == x && q.y == y) : -1;
+  return `<i data-x="${x}" data-y="${y}">${p >= 0 ? (f[p].id === 'eu' && S.skin && !conn?.open ? S.skin : ['🔴', '🔵'][p]) : ['', '🧱', '💚'][c]}</i>`;
+}).join('')).join('');
+const spawns = [{ x: 0, y: 0 }, { x: N - 1, y: N - 1 }];
+
+function mapa() {
+  $('#v').innerHTML = '<small>Toque nos quadrados para trocar: vazio, parede 🧱 ou cura 💚. Os cantos 🔴 e 🔵 são o início da batalha. O mapa fica salvo.</small><div id="gr" class="grid" style="margin-top:10px"></div>';
+  const d = () => $('#gr').innerHTML = gridHtml(spawns, S.map); d();
+  $('#v').insertAdjacentHTML('beforeend', '<div class="row" style="margin-top:10px"><button id="rd">Aleatório</button><button id="cl">Limpar</button></div><label>Código do mapa (envie para amigos)</label><div class="row"><input id="mc"><button id="ml">Carregar</button></div>');
+  const code = () => $('#mc').value = S.map.flat().join('');
+  const sv = () => { save(); d(); code(); };
+  $('#rd').onclick = () => { S.map = S.map.map((r, y) => r.map((c, x) => (x + y == 0 || x + y == 2 * N - 2) ? 0 : [0, 0, 0, 1, 1, 2][Math.random() * 6 | 0])); sv(); };
+  $('#cl').onclick = () => { S.map = S.map.map(r => r.map(() => 0)); sv(); };
+  $('#ml').onclick = () => { const s = $('#mc').value.replace(/[^012]/g, ''); if (s.length == N * N) { S.map = Array.from({ length: N }, (_, y) => [...s.slice(y * N, y * N + N)].map(Number)); S.map[0][0] = S.map[N - 1][N - 1] = 0; sv(); } };
+  code();
+  $('#v').insertAdjacentHTML('beforeend', '<label>Pedir para uma IA criar o mapa</label><div class="row"><input id="ma" placeholder="ex: labirinto com curas no meio"><button id="mb">Criar</button></div><small id="ms"></small>');
+  $('#mb').onclick = async () => {
+    const ai = ids.find(i => S.keys[i]), ms = $('#ms'); if (!ai) return ms.textContent = 'Configure uma chave na aba Chaves.';
+    ms.textContent = '🛠️ ' + nm(ai) + ' está desenhando…';
+    const r = await run(ai, 'Crie um mapa de jogo 7x7 com tema: ' + ($('#ma').value.trim() || 'livre') + '. Responda SOMENTE com 49 dígitos seguidos (linha por linha): 0 é chão, 1 é parede, 2 é cura. O primeiro e o último dígito devem ser 0. Use poucas curas e deixe sempre um caminho livre entre os cantos.');
+    const m = r.match(/[012]{49}/) || r.replace(/\s/g, '').match(/[012]{49}/);
+    if (!m) return ms.textContent = 'A IA não devolveu um mapa válido. Tente de novo.';
+    S.map = Array.from({ length: N }, (_, y) => [...m[0].slice(y * N, y * N + N)].map(Number)); S.map[0][0] = S.map[N - 1][N - 1] = 0; cnt('mapa'); sv(); ms.textContent = 'Mapa criado ✓';
+  };
+  $('#gr').onclick = e => {
+    const t = e.target.closest('i'); if (!t) return;
+    const x = +t.dataset.x, y = +t.dataset.y;
+    if ((x == 0 && y == 0) || (x == N - 1 && y == N - 1)) return;
+    S.map[y][x] = (S.map[y][x] + 1) % 3; cnt('mapa'); sv();
+  };
+}
+
+let pend = null;
+function batalha() {
+  const o = sel => ['eu', ...ids].map((i, n) => `<option value="${i}" ${n == sel ? 'selected' : ''}>${nm(i)}</option>`).join('');
+  const cl = Object.entries(CLS).map(([k, c]) => `<option value="${k}">${c.n}</option>`).join('');
+  $('#v').innerHTML = `<div class="vs"><div><label>🔴 Vermelho</label><select id="a">${o(1)}</select></div><b>VS</b><div><label>🔵 Azul</label><select id="b">${o(2)}</select></div></div>
+  <div class="row"><select id="ca">${cl}</select><select id="cb">${cl}</select></div>
+  <div class="row" style="margin-top:6px"><input id="sa" placeholder="Estratégia 🔴 (opcional)"><input id="sb" placeholder="Estratégia 🔵 (opcional)"></div>
+  <div class="row" style="margin-top:6px;align-items:center"><select id="spd"><option value="900">Lento</option><option value="500" selected>Normal</option><option value="150">Rápido</option></select><label style="margin:0;display:flex;align-items:center;gap:6px"><input id="nar" type="checkbox" style="width:auto"> Narrador</label></div>
+  <label>Aposta</label><div class="row"><select id="side"><option value="">Só assistir</option><option value="a">No 🔴</option><option value="b">No 🔵</option></select><input id="amt" type="number" min="0" value="100"></div>
+  <button class="go" id="go">Começar batalha</button><div id="hp" style="margin-top:8px"></div><div id="gr" class="grid"></div>${padHtml}<p id="msg" style="white-space:pre-wrap"></p><div id="lg" class="ans"></div>`;
+  $('#gr').innerHTML = gridHtml(spawns, S.map);
+  $('#pad').onclick = e => { const m = e.target.dataset.m; if (m && pend) { const r = pend; pend = null; r(m); } };
+  $('#go').onclick = battle;
+  const ld = () => { $('#sa').value = S.estr?.[$('#a').value] || ''; $('#sb').value = S.estr?.[$('#b').value] || ''; };
+  $('#a').onchange = $('#b').onchange = ld; ld();
+}
+
+const CLS = { g: { n: '⚔️ Guerreiro', hp: 12, r: 1, d: 3, s: 1 }, a: { n: '🏹 Arqueiro', hp: 9, r: 3, d: 2, s: 1 }, l: { n: '⚡ Ladino', hp: 10, r: 1, d: 2, s: 2 } };
+const ARW = { N: '⬆️', S: '⬇️', E: '➡️', W: '⬅️' };
+const inRange = (me, ot, g, r) => {
+  const dx = ot.x - me.x, dy = ot.y - me.y; if (Math.abs(dx) + Math.abs(dy) > r || (dx && dy)) return false;
+  const sx = Math.sign(dx), sy = Math.sign(dy); for (let i = 1; i < Math.abs(dx + dy); i++) if (g[me.y + sy * i][me.x + sx * i] == 1) return false; return true;
+};
+async function battle(o) {
+  const a = o ? o.a : $('#a').value, b = o ? o.b : $('#b').value, side = o ? '' : $('#side').value, amt = side ? Math.max(0, +$('#amt').value || 0) : 0, msg = $('#msg');
+  if (a == b) return msg.textContent = 'Escolha lutadores diferentes.';
+  const sem = [a, b].filter(i => i !== 'eu' && i !== 'net' && !S.keys[i]).map(nm);
+  if (sem.length) return msg.textContent = 'Falta a chave de: ' + sem.join(', ');
+  if (amt > S.coins) return msg.textContent = 'Moedas insuficientes.';
+  $('#go').disabled = true;
+  const ka = o ? 'g' : $('#ca').value, kb = o ? 'g' : $('#cb').value, spd = o ? 500 : +$('#spd').value, st = o ? ['', ''] : [$('#sa').value.trim(), $('#sb').value.trim()];
+  if (!o) { S.estr = S.estr || {}; if (st[0]) S.estr[a] = st[0]; if (st[1]) S.estr[b] = st[1]; }
+  const g = S.map.map(r => [...r]), f = [{ id: a, x: 0, y: 0, k: ka, hp: CLS[ka].hp }, { id: b, x: N - 1, y: N - 1, k: kb, hp: CLS[kb].hp }];
+  const D = { N: [0, -1], S: [0, 1], E: [1, 0], W: [-1, 0] }, log = [];
+  const say = t => { log.push(t); const l = $('#lg'); if (l) l.textContent = log.slice(-5).reverse().join('\n'); };
+  const show = () => {
+    $('#gr').innerHTML = gridHtml(f, g);
+    $('#hp').innerHTML = f.map((q, n) => `<div>${['🔴', '🔵'][n]} ${nm(q.id)} ${CLS[q.k].n.split(' ')[0]} ${Math.max(0, q.hp)}/${CLS[q.k].hp} ❤️</div><div class="hpb"><i style="width:${Math.max(0, q.hp) / CLS[q.k].hp * 100}%;background:${n ? 'var(--blue)' : 'var(--red)'}"></i></div>`).join('');
+    if (o) conn.send({ st: { f, g, h: $('#hp').textContent } });
+  };
+  const fx = (p, t) => { const c = $('#gr')?.querySelector(`[data-x="${p.x}"][data-y="${p.y}"]`); if (c) { c.classList.add('hit'); const s = document.createElement('b'); s.className = 'dmg'; s.textContent = t; c.append(s); } };
+  show();
+  for (let t = 0; t < 40 && f[0].hp > 0 && f[1].hp > 0; t++) {
+    if (!$('#gr')) return;
+    const me = f[t % 2], ot = f[1 - t % 2], C = CLS[me.k]; let m, hitFx = null;
+    if (me.id === 'eu') {
+      msg.textContent = 'Sua vez!'; $('#pad').style.display = 'flex';
+      m = await new Promise(r => pend = r); $('#pad').style.display = 'none';
+    } else if (me.id === 'net') {
+      msg.textContent = 'Vez do convidado…'; conn.send({ turn: 1 }); m = await new Promise(r => net = r);
+    } else {
+      msg.textContent = 'Vez de ' + nm(me.id) + '…';
+      const ml = g.map((r, y) => r.map((c, x) => x == me.x && y == me.y ? 'X' : x == ot.x && y == ot.y ? 'O' : '.#+'[c]).join('')).join('\n');
+      const r = await run(me.id, `Jogo de luta em grade. Você é X (${C.n}: alcance ${C.r}, dano ${C.d}, anda ${C.s} por turno). O inimigo é O (${CLS[ot.k].n}). # é parede, + é cura de 2.\n${ml}\nSua vida: ${me.hp}. Vida do inimigo: ${ot.hp}. Por turno você anda N/S/E/W (N é para cima) ou usa "hit" para atacar: só acerta se O estiver em linha reta dentro do seu alcance, sem parede no meio.${st[t % 2] ? ' Estratégia do seu dono: ' + st[t % 2] + '.' : ''} Responda SOMENTE com JSON: {"a":"N"}`);
+      m = (r.match(/"a"\s*:\s*"(\w+)"/) || [])[1];
+    }
+    if (m === 'hit') {
+      if (inRange(me, ot, g, C.r)) { ot.hp -= C.d; hitFx = [ot, '-' + C.d]; sfx('hit', 200, .15); S.mute || navigator.vibrate?.(60); say(`${nm(me.id)} acertou ${C.d}!`); }
+      else say(`${nm(me.id)} errou o golpe.`);
+    } else {
+      const d = D[m] || D['NSEW'[Math.random() * 4 | 0]]; let moved = 0;
+      for (let k = 0; k < C.s; k++) {
+        const nx = me.x + d[0], ny = me.y + d[1];
+        if (nx < 0 || ny < 0 || nx >= N || ny >= N || g[ny][nx] == 1 || (nx == ot.x && ny == ot.y)) break;
+        me.x = nx; me.y = ny; moved = 1;
+        if (g[ny][nx] == 2) { me.hp = Math.min(C.hp, me.hp + 2); g[ny][nx] = 0; say(`${nm(me.id)} curou +2 💚`); }
+      }
+      say(`${nm(me.id)} ${moved ? 'andou ' + (ARW[m] || '') : 'esbarrou'}`);
+    }
+    show(); if (hitFx) fx(...hitFx); await new Promise(r => setTimeout(r, spd));
+  }
+  const w = f[0].hp > f[1].hp ? 'a' : f[1].hp > f[0].hp ? 'b' : '', win = w ? (w == 'a' ? a : b) : '';
+  if (side && w) S.coins += side == w ? amt : -amt;
+  const humanWon = win === 'eu', betWon = !!(side && side == w);
+  if (humanWon || betWon) S.vit = (S.vit || 0) + 1;
+  if (w) {
+    const W = w == 'a' ? a : b, L = w == 'a' ? b : a, ew = S.elo[W] ?? 1000, el = S.elo[L] ?? 1000, ex = 1 / (1 + 10 ** ((el - ew) / 400));
+    S.elo[W] = Math.round(ew + 32 * (1 - ex)); S.elo[L] = Math.round(el - 32 * (1 - ex));
+  }
+  ganhar(10 + (humanWon ? 30 : 0) + (betWon ? 20 : 0)); if (humanWon || betWon) evento('bat');
+  save(); head(); $('#go').disabled = false; sfx('win', w ? 660 : 330, .25);
+  cloudSync(w ? (w == 'a' ? a : b) : null, w ? (w == 'a' ? b : a) : null);
+  const fim = (w ? '🏆 ' + nm(win) + ' venceu! ' : 'Empate. ') + (side && w ? (side == w ? `Você ganhou ${amt} moedas.` : `Você perdeu ${amt} moedas.`) : '');
+  msg.textContent = fim;
+  if (o) { conn.send({ end: fim }); repDesafio(w == 'a' ? 'criador' : w == 'b' ? 'adversario' : 'empate'); cnt('online'); }
+  const ai = !o && $('#nar')?.checked && ids.find(i => S.keys[i] && i !== 'pro');
+  if (ai) { msg.textContent = fim + '\n🎙️ narrando…'; const r = await run(ai, `Narre em 3 frases curtas e épicas, em português, esta luta de arena entre ${nm(a)} (vermelho) e ${nm(b)} (azul). Eventos: ${log.slice(-20).join('; ')}. Resultado: ${fim}`); if ($('#msg')) msg.textContent = fim + '\n🎙️ ' + r; }
+}
+
+// ---------- Online (PeerJS, 1 contra 1) ----------
+let peer, conn, net, curD = null, lastSt = null, addChat = () => {};
+const padHtml = '<div id="pad" class="row" style="display:none;margin-top:8px"><button data-m="W">⬅️</button><button data-m="N">⬆️</button><button data-m="S">⬇️</button><button data-m="E">➡️</button><button data-m="hit">💥</button></div>';
+function online() {
+  $('#v').innerHTML = `<small>1 contra 1 com outro celular. Um cria a sala e passa o código, o outro entra. A batalha usa o mapa do anfitrião.</small>
+  <label>Valendo prestígio (0 = amistoso)</label><input id="pp" type="number" min="0" max="200" value="0"><small>Prestígio é uma pontuação virtual e gratuita: não vale dinheiro, não pode ser comprada, vendida nem trocada por prêmios. O resultado só vale se os dois jogadores confirmarem o mesmo vencedor.</small>
+  <div class="row" style="margin-top:8px"><button id="mk">Criar sala</button><input id="cd" placeholder="código"><button id="jn">Entrar</button></div>
+  <details><summary>🌐 Salas abertas</summary><button id="lr" style="width:100%;margin-top:6px">Atualizar lista</button><div id="ls"></div></details>
+  <p id="st"></p><button class="go" id="go" style="display:none">Começar batalha</button><p id="hp"></p><div id="gr" class="grid"></div>${padHtml}<p id="msg"></p>
+  <label>Chat da sala</label><div id="cl" class="box ans" style="min-height:70px;max-height:140px;overflow:auto"></div><div class="row"><input id="ci" placeholder="mensagem"><button id="cs">Enviar</button></div><div class="row" style="margin-top:6px"><select id="oai">${opts(0)}</select><button id="oia">🤖 Chamar IA</button></div>`;
+  $('#pad').onclick = e => { const m = e.target.dataset.m; if (m && pend) { const r = pend; pend = null; r(m); } };
+  const st = t => { if ($('#st')) $('#st').textContent = t; };
+  const rid = () => Math.random().toString(36).slice(2, 6).toUpperCase();
+  $('#mk').onclick = () => {
+    if (!window.Peer) return st('Multiplayer indisponível neste build.');
+    const c = rid(); peer = new Peer('iaarena-' + c);
+    peer.on('open', () => { st('Sala: ' + c + ' — aguardando jogador…'); lanca(c); });
+    peer.on('connection', cn => { conn = cn; wire(); cn.on('open', () => { st('Jogador conectado!'); $('#go').style.display = 'block'; }); });
+    peer.on('error', e => st('Erro: ' + e.type));
+  };
+  $('#jn').onclick = () => {
+    if (!window.Peer) return st('Multiplayer indisponível neste build.');
+    peer = new Peer('iaarena-g' + rid() + rid());
+    peer.on('open', () => { conn = peer.connect('iaarena-' + $('#cd').value.trim().toUpperCase()); wire(); conn.on('open', () => st('Conectado! Aguarde o anfitrião começar.')); });
+    peer.on('error', e => st('Erro: ' + e.type));
+  };
+  $('#go').onclick = () => { if (S.sess) sb('/rest/v1/salas?user_id=eq.' + S.sess.user.id, { m: 'DELETE' }).catch(() => {}); battle({ a: 'eu', b: 'net' }); };
+  $('#lr').onclick = async () => {
+    const L = $('#ls'); if (!S.sess) return L.textContent = 'Entre na aba Nuvem para ver as salas abertas.';
+    try {
+      const [r, ds] = await Promise.all([sb('/rest/v1/salas?select=nome,codigo&order=id.desc&limit=10'), sb('/rest/v1/desafios?select=id,nome_criador,pontos&status=eq.aberto&order=id.desc&limit=10')]);
+      L.innerHTML = ''; if (!r.length && !ds.length) L.textContent = 'Nenhuma sala aberta agora.';
+      ds.forEach(x => {
+        const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('button'); d.className = 'box row';
+        s.textContent = '⭐ ' + x.nome_criador + ' · ' + x.pontos + ' pts'; b.textContent = 'Aceitar';
+        b.onclick = async () => { try { const cod = await sb('/rest/v1/rpc/aceitar_desafio', { m: 'POST', b: { p_id: x.id, p_nome: S.nome || 'Jogador' } }); curD = x.id; $('#cd').value = cod; $('#jn').click(); } catch (e) { L.textContent = 'Erro: ' + e.message; } };
+        d.append(s, b); L.append(d);
+      });
+      r.forEach(x => { const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('button'); d.className = 'box row'; s.textContent = x.nome + ' · ' + x.codigo; b.textContent = 'Entrar'; b.onclick = () => { $('#cd').value = x.codigo; $('#jn').click(); }; d.append(s, b); L.append(d); });
+    } catch (e) { L.textContent = 'Erro: ' + e.message; }
+  };
+  addChat = t => { const l = $('#cl'); if (l) { const p = document.createElement('div'); p.textContent = t; l.append(p); l.scrollTop = 1e9; } };
+  $('#cs').onclick = () => { const i = $('#ci'), t = i.value.trim(); if (!t) return; if (!conn?.open) return addChat('(sem conexão)'); conn.send({ chat: t, n: S.nome || 'Rival' }); addChat((S.nome || 'Você') + ': ' + t); i.value = ''; };
+  $('#oia').onclick = async () => {
+    const ai = $('#oai').value; if (!S.keys[ai]) return addChat('(falta a chave de ' + nm(ai) + ')');
+    const ctx = ($('#cl')?.innerText || '').split('\n').slice(-8).join('\n');
+    const r = await run(ai, `Você é ${nm(ai)}, uma IA convidada na sala de um duelo entre dois jogadores. Conversa:\n${ctx}\nDiga uma frase curta e divertida em português (até 150 caracteres).`, 150);
+    if (r.startsWith('[erro]')) return addChat(r); const t = r.replace(/\s+/g, ' ').trim().slice(0, 200);
+    addChat('🤖 ' + nm(ai) + ': ' + t); if (conn?.open) conn.send({ chat: t, n: '🤖 ' + nm(ai) });
+  };
+}
+function wire() {
+  conn.on('data', d => {
+    if (d.st) lastSt = d.st;
+    if (d.mv && net) { const r = net; net = null; r(d.mv); }
+    if (d.st && $('#gr')) { $('#gr').innerHTML = gridHtml(d.st.f, d.st.g); $('#hp').textContent = d.st.h; }
+    if (d.turn && $('#pad')) { $('#msg').textContent = 'Sua vez!'; $('#pad').style.display = 'flex'; pend = m => { $('#pad').style.display = 'none'; conn.send({ mv: m }); }; }
+    if (d.end && $('#msg')) $('#msg').textContent = d.end;
+    if (d.end) { const f = lastSt?.f; repDesafio(f && f[0].hp > f[1].hp ? 'criador' : f && f[1].hp > f[0].hp ? 'adversario' : 'empate'); }
+    if (d.chat) { addChat((d.n || 'Rival') + ': ' + d.chat); bip(880, .05); }
+  });
+  conn.on('close', () => { if ($('#st')) $('#st').textContent = 'Conexão encerrada.'; });
+}
+
+// ---------- Minijogos ----------
+let rfS = 0, rfT, rf0;
+function jogos() {
+  rfS = 0;
+  $('#v').innerHTML = `<div class="box"><b>Quiz da IA</b><p><small>Uma IA cria a pergunta. Acertou, ganha 50 moedas.</small></p><button id="qb">Nova pergunta</button><div id="qz"></div></div>
+  <div class="box"><b>Reflexo</b><p><small>Toque quando ficar verde. Quanto mais rápido, mais moedas. Não precisa de chave.</small></p><button id="rf" style="width:100%;height:90px">Tocar para começar</button><p id="rr"></p></div>`;
+  $('#qb').onclick = quiz; $('#rf').onclick = reflexo;
+}
+async function quiz() {
+  const ai = ids.find(i => S.keys[i]), z = $('#qz');
+  if (!ai) return z.textContent = 'Configure uma chave na aba Chaves.';
+  z.textContent = 'Gerando…';
+  const r = await run(ai, 'Crie 1 pergunta de múltipla escolha de conhecimentos gerais, em português. Responda SOMENTE com JSON: {"q":"pergunta","o":["a","b","c","d"],"c":0} onde c é o índice da opção correta.');
+  let j; try { j = JSON.parse(r.match(/\{[\s\S]*\}/)[0]); } catch (e) { return z.textContent = 'A IA não respondeu direito. Tente de novo.'; }
+  z.innerHTML = '<p></p>' + j.o.map(() => '<button style="width:100%;margin:4px 0"></button>').join('');
+  z.querySelector('p').textContent = j.q;
+  z.querySelectorAll('button').forEach((b, n) => {
+    b.textContent = j.o[n];
+    b.onclick = () => {
+      const ok = n == j.c; if (ok) { S.coins += 50; cnt('quiz'); ganhar(10); evento('quiz'); save(); head(); }
+      z.querySelectorAll('button').forEach(x => x.disabled = true);
+      z.insertAdjacentHTML('beforeend', `<p>${ok ? '✅ Certo! +50 moedas' : '❌ Errado.'}</p>`);
+    };
+  });
+}
+function reflexo() {
+  const b = $('#rf');
+  if (rfS == 0) { rfS = 1; b.textContent = 'Espere ficar verde…'; b.style.background = 'var(--red)'; rfT = setTimeout(() => { rfS = 2; rf0 = Date.now(); b.textContent = 'TOQUE!'; b.style.background = '#2fbf71'; }, 1000 + Math.random() * 3000); return; }
+  if (rfS == 1) { clearTimeout(rfT); rfS = 0; b.textContent = 'Cedo demais! Toque para tentar de novo'; b.style.background = ''; return; }
+  const ms = Date.now() - rf0, pz = Math.max(0, Math.round((600 - ms) / 10));
+  S.coins += pz; ganhar(5); save(); head(); rfS = 0; b.style.background = ''; b.textContent = 'Tocar para jogar de novo'; $('#rr').textContent = `${ms} ms → +${pz} moedas`;
+}
+
+// ---------- Agente com MCP ----------
+let tools = [], msid;
+async function rpc(method, params, note) {
+  const h = { 'content-type': 'application/json', accept: 'application/json, text/event-stream' };
+  if (S.mcp.tok) h.authorization = 'Bearer ' + S.mcp.tok;
+  if (msid) h['mcp-session-id'] = msid;
+  const body = { jsonrpc: '2.0', method, params }; if (!note) body.id = Date.now();
+  const r = await fetch(S.mcp.url, { method: 'POST', headers: h, body: JSON.stringify(body) });
+  msid = r.headers.get('mcp-session-id') || msid;
+  if (note) return;
+  const t = (await r.text()).trim();
+  const ln = t.startsWith('{') ? t : t.split('\n').filter(l => l.startsWith('data:')).map(l => l.slice(5).trim()).find(l => l.includes('"result"') || l.includes('"error"'));
+  const j = JSON.parse(ln); if (j.error) throw new Error(j.error.message); return j.result;
+}
+async function mcpLoad() {
+  if (!S.mcp?.url) throw new Error('Configure o servidor MCP na aba Chaves.');
+  msid = null;
+  await rpc('initialize', { protocolVersion: '2025-03-26', capabilities: {}, clientInfo: { name: 'ia-arena', version: '1.0' } });
+  await rpc('notifications/initialized', {}, 1);
+  tools = (await rpc('tools/list', {})).tools || [];
+}
+function agente() {
+  $('#v').innerHTML = `<small>Uma IA usa as ferramentas do seu servidor MCP (configure na aba Chaves).</small><label>IA</label><select id="ag">${opts(0)}</select><label>Tarefa</label><textarea id="tk" rows="3"></textarea><button class="go" id="ar">Executar</button><div id="ao" class="box ans" style="display:none"></div>`;
+  $('#ar').onclick = agir;
+}
+async function agir() {
+  const o = $('#ao'), ai = $('#ag').value, task = $('#tk').value.trim(); o.style.display = 'block';
+  if (!task) return o.textContent = 'Escreva a tarefa.';
+  if (!S.keys[ai]) return o.textContent = 'Falta a chave de ' + nm(ai) + '.';
+  try {
+    o.textContent = 'Conectando ao MCP…'; await mcpLoad();
+    const lt = tools.map(t => `- ${t.name}: ${(t.description || '').slice(0, 150)} args=${JSON.stringify(t.inputSchema?.properties || {})}`).join('\n');
+    let tr = 'Tarefa: ' + task, log = '';
+    for (let i = 0; i < 5; i++) {
+      o.textContent = log + '🤔 ' + nm(ai) + ' pensando…';
+      const r = await run(ai, `Você é um agente com estas ferramentas MCP:\n${lt}\n\nPara usar uma ferramenta responda SOMENTE com JSON {"tool":"nome","args":{}}. Quando terminar responda SOMENTE com JSON {"final":"resposta"}.\n\n${tr}`);
+      let j; try { j = JSON.parse(r.match(/\{[\s\S]*\}/)[0]); } catch (e) { return o.textContent = log + r; }
+      if (j.final) return o.textContent = log + '✅ ' + j.final;
+      log += '🔧 ' + j.tool + '\n'; o.textContent = log;
+      const res = await rpc('tools/call', { name: j.tool, arguments: j.args || {} });
+      tr += `\nResultado de ${j.tool}: ` + (res.content || []).map(c => c.text || '').join('\n').slice(0, 2000);
+    }
+    o.textContent = log + 'Parei após 5 passos.';
+  } catch (e) { o.textContent = 'Erro: ' + e.message; }
+}
+
+// ---------- Controles, som e chat com IAs ----------
+const act = m => { if (pend) { const r = pend; pend = null; r(m); } };
+const bip = (f = 440, d = .08) => { if (S.mute) return; try { const a = bip.c || (bip.c = new AudioContext()), o = a.createOscillator(); o.frequency.value = f; o.connect(a.destination); o.start(); o.stop(a.currentTime + d); } catch (e) {} };
+let gl = null;
+setInterval(() => {
+  const g = [...(navigator.getGamepads?.() || [])].find(Boolean); if (!g) return;
+  const b = g.buttons.map(x => x.pressed), [x = 0, y = 0] = g.axes;
+  const m = b[12] || y < -.6 ? 'N' : b[13] || y > .6 ? 'S' : b[14] || x < -.6 ? 'W' : b[15] || x > .6 ? 'E' : b[0] || b[2] || b[7] ? 'hit' : null;
+  const fr = document.querySelector('#gb iframe');
+  if (fr && m !== gl) { const K = { N: 'ArrowUp', S: 'ArrowDown', W: 'ArrowLeft', E: 'ArrowRight', hit: ' ' }; if (gl) fr.contentWindow.postMessage({ k: K[gl], d: 0 }, '*'); if (m) fr.contentWindow.postMessage({ k: K[m], d: 1 }, '*'); }
+  if (m && m !== gl) act(m); gl = m;
+}, 90);
+addEventListener('gamepadconnected', () => { window.gpOn = 1; head(); bip(660); });
+addEventListener('gamepaddisconnected', () => { window.gpOn = 0; head(); });
+addEventListener('keydown', e => {
+  const m = { ArrowUp: 'N', w: 'N', ArrowDown: 'S', s: 'S', ArrowLeft: 'W', a: 'W', ArrowRight: 'E', d: 'E', ' ': 'hit' }[e.key];
+  if (m && pend) { e.preventDefault(); act(m); }
+});
+
+let hist = [];
+function chat() {
+  $('#v').innerHTML = `<select id="cai">${opts(0)}</select><div id="cm2" class="box" style="min-height:160px;max-height:50vh;overflow:auto"></div>
+  <div class="row"><input id="ct" placeholder="Escreva sua mensagem"><button id="cs2">Enviar</button></div><button id="cll" style="margin-top:8px;width:100%">Perguntar a todas as IAs</button>`;
+  const add = (w, t) => { const p = document.createElement('p'), b = document.createElement('b'); b.textContent = w + ': '; p.append(b, t); p.style.whiteSpace = 'pre-wrap'; $('#cm2').append(p); $('#cm2').scrollTop = 1e9; };
+  hist.forEach(([w, t]) => add(w, t));
+  const send = async all => {
+    const t = $('#ct').value.trim(); if (!t) return;
+    const eu = S.nome || 'Você', alvo = all ? ids.filter(i => S.keys[i]) : [$('#cai').value];
+    $('#ct').value = ''; add(eu, t); hist.push([eu, t]);
+    if (!alvo.length || alvo.some(i => !S.keys[i])) return add('Jogo', 'Falta a chave dessa IA (aba Chaves).');
+    const ctx = hist.slice(-12).map(([w, x]) => w + ': ' + x).join('\n');
+    await Promise.all(alvo.map(async i => {
+      const r = await run(i, `Você é ${nm(i)}, numa conversa com um jogador. Conversa:\n${ctx}\nResponda em português, de forma curta.`);
+      hist.push([nm(i), r]); if ($('#cm2')) add(nm(i), r);
+    }));
+  };
+  $('#cs2').onclick = () => send(0); $('#cll').onclick = () => send(1);
+  $('#ct').onkeydown = e => { if (e.key == 'Enter') send(0); };
+}
+
+// ---------- Nuvem (Supabase) ----------
+const SB = { u: 'https://bwnjmmjwcwuobvgjnhsc.supabase.co', k: 'sb_publishable_HFvVY7oK4_9rVlDpnvEAcQ_aS_FEq59' };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+async function auth(path, b) {
+  const r = await fetch(SB.u + path, { method: 'POST', headers: { apikey: SB.k, 'content-type': 'application/json' }, body: JSON.stringify(b) });
+  const j = await r.json(); if (!r.ok) throw new Error(j.msg || j.error_description || j.message || r.status); return j;
+}
+async function sb(path, o = {}, retry = 1) {
+  const h = { apikey: SB.k, 'content-type': 'application/json', ...(o.h || {}) };
+  if (S.sess) h.authorization = 'Bearer ' + S.sess.access_token;
+  const r = await fetch(SB.u + path, { method: o.m || 'GET', headers: h, body: o.b ? JSON.stringify(o.b) : undefined });
+  if (r.status == 401 && retry && S.sess?.refresh_token) {
+    try { const j = await auth('/auth/v1/token?grant_type=refresh_token', { refresh_token: S.sess.refresh_token }); S.sess = { access_token: j.access_token, refresh_token: j.refresh_token, user: S.sess.user }; save(); return sb(path, o, 0); }
+    catch (e) { S.sess = null; save(); }
+  }
+  const t = await r.text(), j = t ? JSON.parse(t) : null;
+  if (!r.ok) throw new Error(j?.message || j?.msg || r.status); return j;
+}
+const dados = () => { const { keys, mcp, sess, ...r } = S; return r; };
+const cn = i => (i === 'eu' || i === 'net') ? 'Humano' : AI[i].n;
+const denunciar = async (t, id) => { try { await sb('/rest/v1/rpc/denunciar', { m: 'POST', b: { p_tabela: t, p_id: id } }); const n = $('#ns') || $('#gs') || $('#lm') || $('#cst'); if (n) n.textContent = 'Denúncia enviada. Obrigado!'; } catch (e) {} };
+async function pubSala(c) { if (!S.sess) return; try { await sb('/rest/v1/salas', { m: 'POST', b: { nome: S.nome || 'Jogador', codigo: c } }); } catch (e) {} }
+async function lanca(c) {
+  const p = +($('#pp')?.value) || 0;
+  if (p > 0 && S.sess) {
+    try { curD = await sb('/rest/v1/rpc/criar_desafio', { m: 'POST', b: { p_pontos: p, p_codigo: c, p_nome: S.nome || 'Jogador' } }); const s = $('#st'); if (s) s.textContent += ' (valendo ' + p + ' de prestígio)'; }
+    catch (e) { const s = $('#st'); if (s) s.textContent = 'Erro: ' + e.message; }
+  } else pubSala(c);
+}
+async function repDesafio(r) {
+  if (!curD || !S.sess) return; const id = curD; curD = null;
+  try { const t = await sb('/rest/v1/rpc/reportar_desafio', { m: 'POST', b: { p_id: id, p_resultado: r } }); const n = $('#msg'); if (n) n.textContent += ' · ' + t; } catch (e) {}
+}
+async function cloudSync(w, l) {
+  if (!S.sess) return;
+  try {
+    await sb('/rest/v1/rpc/atualizar_ranking', { m: 'POST', b: { p_nome: S.nome || 'Jogador', p_coins: Math.min(1e7, Math.max(0, S.coins)), p_vit: S.vit || 0 } });
+    if (w && l) await sb('/rest/v1/resultados', { m: 'POST', b: { vencedora: cn(w), perdedora: cn(l) } });
+  } catch (e) {}
+}
+function nuvem() {
+  if (!S.sess) {
+    $('#v').innerHTML = '<small>Entre para salvar na nuvem, aparecer nos rankings globais, publicar mapas e jogos e usar o chat global.</small><label>E-mail</label><input id="em" type="email"><label>Senha (mínimo 6)</label><input id="se" type="password"><div class="row" style="margin-top:10px"><button id="en">Entrar</button><button id="cr">Criar conta</button></div><p id="ns"></p>';
+    const go = async novo => {
+      const ns = $('#ns'); ns.textContent = '…';
+      try {
+        const j = await auth(novo ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', { email: $('#em').value.trim(), password: $('#se').value });
+        if (j.access_token) { S.sess = { access_token: j.access_token, refresh_token: j.refresh_token, user: { id: j.user.id, email: j.user.email } }; save(); nuvem(); }
+        else ns.textContent = 'Conta criada! Confirme o link enviado ao seu e-mail e depois toque em Entrar.';
+      } catch (x) { ns.textContent = 'Erro: ' + x.message; }
+    };
+    $('#en').onclick = () => go(0); $('#cr').onclick = () => go(1); return;
+  }
+  $('#v').innerHTML = `<div class="box">☁️ ${esc(S.sess.user.email)} <button id="so" style="float:right;padding:6px 10px">Sair</button></div>
+  <div class="row"><button id="n1">Salvar na nuvem</button><button id="n2">Baixar da nuvem</button></div><p id="ns"></p>
+  <details open><summary>🏆 Ranking global</summary><div id="rj"></div><div id="ri"></div></details>
+  <details><summary>🗺️ Mapas da comunidade</summary><div class="row"><input id="mn" placeholder="nome do mapa"><button id="mp">Publicar o meu</button></div><div id="ml2"></div></details>
+  <details><summary>💬 Chat global</summary><div id="nc" class="box ans" style="height:160px;overflow:auto"></div><div class="row"><input id="nt" placeholder="mensagem"><button id="nsd">Enviar</button></div><div class="row" style="margin-top:6px"><select id="nai">${opts(0)}</select><button id="nia">🤖 Chamar IA</button></div></details>
+  <button id="n3" style="width:100%;margin-top:10px">Excluir minha conta</button>`;
+  const T = async f => { try { await f(); } catch (e) { const n = $('#ns'); if (n) n.textContent = 'Erro: ' + e.message; } };
+  const uid = S.sess.user.id;
+  $('#so').onclick = () => { S.sess = null; save(); nuvem(); };
+  $('#n3').onclick = () => { const b = $('#n3'); if (!b.dataset.c) { b.dataset.c = 1; b.textContent = 'Toque de novo: apaga a conta e tudo na nuvem'; return; } T(async () => { await sb('/rest/v1/rpc/excluir_conta', { m: 'POST', b: {} }); S.sess = null; save(); nuvem(); }); };
+  $('#n1').onclick = () => T(async () => { await sb('/rest/v1/saves?on_conflict=user_id', { m: 'POST', h: { prefer: 'resolution=merge-duplicates' }, b: { user_id: uid, data: dados(), updated_at: new Date().toISOString() } }); $('#ns').textContent = 'Salvo na nuvem ✓'; });
+  $('#n2').onclick = () => T(async () => { const r = await sb('/rest/v1/saves?select=data&user_id=eq.' + uid); if (!r.length) return $('#ns').textContent = 'Nenhum save na nuvem ainda.'; Object.assign(S, r[0].data); save(); location.reload(); });
+  T(async () => {
+    await cloudSync();
+    const p = await sb('/rest/v1/ranking?select=nome,coins,vitorias,prestigio&order=coins.desc&limit=10');
+    $('#rj').innerHTML = '<b>Jogadores</b>' + p.map((r, n) => `<div>${n + 1}º ${esc(r.nome)} — 🪙 ${r.coins} · 🏆 ${r.vitorias} · ⭐ ${r.prestigio}</div>`).join('');
+    const a = await sb('/rest/v1/rpc/ranking_ias', { m: 'POST', b: {} });
+    $('#ri').innerHTML = '<br><b>IAs (resultado de todos os jogadores)</b>' + a.map(r => `<div>${esc(r.ia)} — ${r.vitorias}V ${r.derrotas}D</div>`).join('');
+  });
+  const lm = () => T(async () => {
+    const m = await sb('/rest/v1/mapas?select=id,nome,autor,codigo&order=id.desc&limit=10'), L = $('#ml2'); if (!L) return; L.innerHTML = '';
+    m.forEach(x => {
+      const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('button');
+      d.className = 'box row'; s.textContent = x.nome + ' — ' + x.autor; b.textContent = 'Usar';
+      b.onclick = () => { S.map = Array.from({ length: N }, (_, y) => [...x.codigo.slice(y * N, y * N + N)].map(Number)); save(); $('#ns').textContent = 'Mapa carregado. Veja na aba Mapa.'; };
+      const r = document.createElement('button'); r.textContent = '🚩'; r.onclick = () => denunciar('mapas', x.id);
+      d.append(s, b, r); L.append(d);
+    });
+  });
+  lm();
+  $('#mp').onclick = () => T(async () => { const n = $('#mn').value.trim(); if (!n) throw new Error('dê um nome ao mapa'); await sb('/rest/v1/mapas', { m: 'POST', b: { nome: n, autor: S.nome || 'Jogador', codigo: S.map.flat().join('') } }); $('#mn').value = ''; lm(); });
+  const lc = async () => {
+    try {
+      const m = await sb('/rest/v1/mensagens?select=id,autor,texto&sala=eq.geral&order=id.desc&limit=30'), c = $('#nc'); if (!c) return;
+      c.innerHTML = ''; m.reverse().forEach(x => { const d = document.createElement('div'), r = document.createElement('button'); d.textContent = x.autor + ': ' + x.texto + ' '; r.textContent = '🚩'; r.style.cssText = 'padding:0 6px;width:auto;border-radius:6px'; r.onclick = () => denunciar('mensagens', x.id); d.append(r); c.append(d); }); c.scrollTop = 1e9;
+    } catch (e) {}
+  };
+  const iv = setInterval(() => { if (!$('#nc')) return clearInterval(iv); lc(); }, 3000); lc();
+  $('#nia').onclick = () => T(async () => {
+    const ai = $('#nai').value; if (!S.keys[ai]) throw new Error('falta a chave de ' + nm(ai));
+    const m = await sb('/rest/v1/mensagens?select=autor,texto&sala=eq.geral&order=id.desc&limit=10'), ctx = m.reverse().map(x => x.autor + ': ' + x.texto).join('\n');
+    const r = await run(ai, `Você é ${nm(ai)}, uma IA convidada num chat público de jogadores do IA Arena. Conversa recente:\n${ctx}\nParticipe com uma mensagem curta (até 200 caracteres), simpática e em português.`, 200);
+    if (r.startsWith('[erro]')) throw new Error(r);
+    await sb('/rest/v1/mensagens', { m: 'POST', b: { autor: ('🤖 ' + nm(ai)).slice(0, 30), texto: r.replace(/\s+/g, ' ').trim().slice(0, 300) } }); lc();
+  });
+  $('#nsd').onclick = () => T(async () => { const t = $('#nt').value.trim(); if (!t) return; $('#nt').value = ''; await sb('/rest/v1/mensagens', { m: 'POST', b: { autor: S.nome || 'Jogador', texto: t.slice(0, 300) } }); lc(); });
+}
+
+// ---------- Estúdio: jogos 2D e 3D ----------
+S.jogos = S.jogos || [];
+const GAMES = [
+  { nome: 'Cobrinha', tipo: '2d', html: `<canvas id=c style="display:block;margin:auto"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d'),N=16,S=Math.min(innerWidth,innerHeight-10),u=S/N;c.width=c.height=S;
+let s,d,f,sc,dead;const reset=()=>{s=[[8,8]];d=[1,0];f=[3,3];sc=0;dead=0};reset();
+const turn=(a,b)=>{if(a!=-d[0]||b!=-d[1])d=[a,b]};
+addEventListener('keydown',e=>({ArrowUp:()=>turn(0,-1),ArrowDown:()=>turn(0,1),ArrowLeft:()=>turn(-1,0),ArrowRight:()=>turn(1,0)})[e.key]?.());
+let t0;addEventListener('touchstart',e=>t0=e.touches[0]);
+addEventListener('touchend',e=>{if(dead)return reset();const t=e.changedTouches[0],dx=t.clientX-t0.clientX,dy=t.clientY-t0.clientY;Math.abs(dx)>Math.abs(dy)?turn(Math.sign(dx),0):turn(0,Math.sign(dy))});
+setInterval(()=>{if(dead)return;const h=[s[0][0]+d[0],s[0][1]+d[1]];if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||s.some(p=>p[0]==h[0]&&p[1]==h[1]))return dead=1;
+s.unshift(h);if(h[0]==f[0]&&h[1]==f[1]){sc++;f=[Math.random()*N|0,Math.random()*N|0]}else s.pop();
+x.fillStyle='#141226';x.fillRect(0,0,S,S);x.fillStyle='#ff4d5e';x.fillRect(f[0]*u,f[1]*u,u,u);x.fillStyle='#3ddc84';s.forEach(p=>x.fillRect(p[0]*u,p[1]*u,u-1,u-1));
+x.fillStyle='#fff';x.font='14px sans-serif';x.fillText('Pontos: '+sc+(dead?'  (toque para recomeçar)':''),8,18)},130)
+<\/script>` },
+  { nome: 'Coletor de cubos', tipo: '3d', html: `<script>
+const R=new THREE.WebGLRenderer({antialias:true});R.setSize(innerWidth,innerHeight);document.body.appendChild(R.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x141226);const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);cam.position.set(0,12,10);cam.lookAt(0,0,0);
+sc.add(new THREE.AmbientLight(0xffffff,.6));const L=new THREE.DirectionalLight(0xffffff,.8);L.position.set(5,10,5);sc.add(L);
+const g=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({color:0x2a2650}));g.rotation.x=-Math.PI/2;sc.add(g);
+const p=new THREE.Mesh(new THREE.SphereGeometry(.6,24,24),new THREE.MeshStandardMaterial({color:0xff4d5e}));p.position.y=.6;sc.add(p);
+const rnd=m=>{m.position.set(Math.random()*16-8,.5,Math.random()*16-8)},cs=[];
+for(let i=0;i<8;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.8,.8,.8),new THREE.MeshStandardMaterial({color:0xffc542}));rnd(m);sc.add(m);cs.push(m)}
+let n=0,tx=0,tz=0;const el=document.createElement('div');el.style.cssText='position:fixed;top:8px;left:8px;color:#fff;font:16px sans-serif';document.body.appendChild(el);
+const mv=e=>{tx=(e.clientX/innerWidth-.5)*18;tz=(e.clientY/innerHeight-.5)*18};addEventListener('pointermove',mv);addEventListener('pointerdown',mv);
+(function a(){requestAnimationFrame(a);p.position.x+=(tx-p.position.x)*.06;p.position.z+=(tz-p.position.z)*.06;
+cs.forEach(m=>{m.rotation.y+=.03;if(m.position.distanceTo(p.position)<1.1){rnd(m);n++}});el.textContent='Cubos: '+n+'  (toque e arraste)';R.render(sc,cam)})()
+<\/script>` },
+  { nome: 'Foguete', tipo: '2d', html: `<canvas id=c style="display:block;margin:auto"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=c.width=Math.min(innerWidth,420),H=c.height=innerHeight-10;
+let y,v,ps,sc,dead,t;const reset=()=>{y=H/2;v=0;ps=[];sc=0;dead=0;t=0};reset();
+const up=()=>{if(dead)reset();else v=-6.5};addEventListener('pointerdown',up);addEventListener('keydown',e=>{if(e.key==' ')up()});
+setInterval(()=>{if(!dead){t++;v+=.4;y+=v;if(t%90==1)ps.push({x:W,g:60+Math.random()*(H-260)});ps.forEach(p=>p.x-=3);ps=ps.filter(p=>p.x>-50);
+ps.forEach(p=>{if(!p.s&&p.x+40<W/3){p.s=1;sc++}});
+if(y<0||y>H||ps.some(p=>p.x<W/3+14&&p.x+40>W/3-14&&(y<p.g||y>p.g+150)))dead=1}
+x.fillStyle='#141226';x.fillRect(0,0,W,H);x.fillStyle='#3ddc84';ps.forEach(p=>{x.fillRect(p.x,0,40,p.g);x.fillRect(p.x,p.g+150,40,H)});
+x.font='28px sans-serif';x.fillText('🚀',W/3-14,y+10);x.fillStyle='#fff';x.font='16px sans-serif';x.fillText('Pontos: '+sc+(dead?'  (toque para recomeçar)':''),8,20)},16)
+<\/script>` },
+  { nome: 'Corrida de obstáculos', tipo: '3d', html: `<script>
+const R=new THREE.WebGLRenderer({antialias:true});R.setSize(innerWidth,innerHeight);document.body.appendChild(R.domElement);
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x141226);sc.fog=new THREE.Fog(0x141226,10,40);
+const cam=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,100);cam.position.set(0,3,6);cam.lookAt(0,0,-6);
+sc.add(new THREE.AmbientLight(0xffffff,.7));const L=new THREE.DirectionalLight(0xffffff,.7);L.position.set(2,6,4);sc.add(L);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(9,80),new THREE.MeshStandardMaterial({color:0x2a2650}));road.rotation.x=-Math.PI/2;road.position.z=-30;sc.add(road);
+const p=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:0x3db8ff}));p.position.y=.5;sc.add(p);
+let lane=0,obs=[],t=0,dist=0,dead=0;const el=document.createElement('div');el.style.cssText='position:fixed;top:8px;left:8px;color:#fff;font:16px sans-serif';document.body.appendChild(el);
+const go=d=>{if(dead){location.reload();return}lane=Math.max(-1,Math.min(1,lane+d))};
+addEventListener('keydown',e=>{if(e.key=='ArrowLeft')go(-1);if(e.key=='ArrowRight')go(1)});addEventListener('pointerdown',e=>go(e.clientX<innerWidth/2?-1:1));
+(function a(){requestAnimationFrame(a);if(!dead){t++;dist+=.1;p.position.x+=(lane*3-p.position.x)*.2;
+if(t%35==0){const m=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.4,1.4),new THREE.MeshStandardMaterial({color:0xff4d5e}));m.position.set((Math.random()*3|0)*3-3,.7,-40);sc.add(m);obs.push(m)}
+obs.forEach(m=>{m.position.z+=.4+dist/400;if(Math.abs(m.position.z)<1.1&&Math.abs(m.position.x-p.position.x)<1.2)dead=1});
+obs=obs.filter(m=>{if(m.position.z>8){sc.remove(m);return false}return true})}
+el.textContent='Distância: '+(dist|0)+(dead?'  (toque para recomeçar)':'  (toque na esquerda ou direita)');R.render(sc,cam)})()
+<\/script>` },
+  { nome: 'Conversa com o Mago (NPC com IA)', tipo: '2d', html: `<body style="margin:0;background:#141226;color:#fff;font:16px sans-serif;display:flex;flex-direction:column;height:100vh"><div style="font-size:64px;text-align:center;padding:12px">🧙</div><div id=l style="flex:1;overflow:auto;padding:12px"></div><div style="display:flex;gap:6px;padding:8px"><input id=i style="flex:1;padding:12px;border-radius:10px;border:0" placeholder="Fale com o mago"><button id=b style="padding:12px;border-radius:10px;border:0">Falar</button></div><script>
+const L=document.getElementById('l'),I=document.getElementById('i'),add=(w,t)=>{const p=document.createElement('p');p.textContent=w+': '+t;L.append(p);L.scrollTop=1e9};
+add('Mago','Saudações, viajante! O que procura?');
+document.getElementById('b').onclick=async()=>{const t=I.value.trim();if(!t)return;I.value='';add('Você',t);add('Mago',await IA('Mago antigo, sábio, misterioso e um pouco engraçado, guardião da Torre das Estrelas',t))};
+<\/script></body>` }
+];
+function playGame(g, box) {
+  evento('jogo'); ganhar(5); iaCalls = 0;
+  box.innerHTML = '<button class="x" style="margin-bottom:8px;width:100%">Fechar jogo</button><iframe sandbox="allow-scripts" style="width:100%;height:68vh;border:0;border-radius:10px;background:#000"></iframe>';
+  const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' ${location.origin}; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:">`;
+  box.querySelector('iframe').srcdoc = `<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">${csp}<style>body{margin:0;background:#000;overflow:hidden}</style><script>window.IA=(persona,msg)=>new Promise(res=>{const id=Math.random()+'';(window.__r=window.__r||{})[id]=res;parent.postMessage({ia:1,id:id,persona:String(persona).slice(0,300),msg:String(msg).slice(0,300)},'*')});addEventListener('message',e=>{const d=e.data;if(d&&d.k)document.dispatchEvent(new KeyboardEvent(d.d?'keydown':'keyup',{key:d.k,code:d.k==' '?'Space':d.k,bubbles:true}));if(d&&d.iar&&window.__r&&window.__r[d.id]){window.__r[d.id](d.text);delete window.__r[d.id]}})<\/script>${g.tipo == '3d' ? `<script src="${new URL('vendor/three.min.js', location.href).href}"><\/script>` : ''}${g.html}`;
+  box.querySelector('.x').onclick = () => box.innerHTML = '';
+}
+function gRow(g, ex = []) {
+  const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('button');
+  d.className = 'box row'; s.textContent = (g.tipo == '3d' ? '🧊 ' : '🕹️ ') + g.nome + (g.autor ? ' — ' + g.autor : '');
+  b.textContent = 'Jogar'; b.onclick = () => playGame(g, $('#gb')); d.append(s, b);
+  ex.forEach(([t, f]) => { const x = document.createElement('button'); x.textContent = t; x.onclick = f; d.append(x); }); return d;
+}
+async function pubGame(g) {
+  const st = $('#gs'); if (!S.sess) return st.textContent = 'Entre na aba Nuvem para publicar.';
+  try { await sb('/rest/v1/jogos', { m: 'POST', b: { nome: g.nome, autor: S.nome || 'Jogador', tipo: g.tipo, html: g.html } }); st.textContent = 'Publicado ✓'; } catch (e) { st.textContent = 'Erro: ' + e.message; }
+}
+// ---------- Estúdio criativo: IA criadora com liberdade ----------
+S.criacoes = S.criacoes || [];
+if (S.jogos?.length) { S.jogos.forEach(g => S.criacoes.push({ id: Date.now() + Math.random(), tipo: g.tipo == '3d' ? 'jogo3d' : 'jogo2d', nome: g.nome, dados: g.html, ia: '' })); S.jogos = []; save(); }
+const TIPOS = { foto: '📷', imagem: '🖼️', som: '🔊', skin: '🎭', mapa: '🗺️', jogo2d: '🕹️', jogo3d: '🧊' };
+const CRIAR_RE = /<criar\s+tipo="(\w+)"\s+nome="([^"]{1,40})"\s*>([\s\S]*?)<\/criar>/gi;
+const SYS = `Você é uma IA criadora dentro do jogo "IA Arena", com liberdade criativa total. Converse com o jogador em português, com personalidade: dê ideias, pergunte, brinque, e crie coisas sempre que o jogador pedir ou quando você achar que vai ajudar (pode criar até sem pedido). Para criar, escreva blocos assim (até 5 por resposta):
+<criar tipo="TIPO" nome="Nome curto">CONTEÚDO</criar>
+Tipos:
+- imagem: CONTEÚDO é um SVG completo (viewBox="0 0 200 200", até 3000 caracteres, sem scripts).
+- som: CONTEÚDO é um JSON [{"f":440,"d":0.2,"t":"square","v":0.3,"s":0}] com até 120 notas (para música, use várias notas curtas) (f é a frequência em Hz, 0 é pausa; d é a duração em segundos; t é sine, square, sawtooth ou triangle; v é o volume até 0.5; s é a frequência final opcional para deslizar). Serve para efeito sonoro ou melodia curta.
+- skin: CONTEÚDO é 1 emoji ou até 8 caracteres.
+- mapa: CONTEÚDO são 49 dígitos (mapa 7x7, linha por linha; 0 chão, 1 parede, 2 cura; primeiro e último dígito 0).
+- jogo2d: CONTEÚDO é um HTML completo com canvas, CSS e JS embutidos, sem bibliotecas nem rede, com controle por toque e setas, tela cheia, pontuação e recomeço.
+- jogo3d: igual, mas usando three.js r149 (a variável THREE já está carregada).
+Em jogos você pode usar WebAudio para sons e música. Para NPCs que conversam existe a função global await IA(persona, mensagemDoJogador), que devolve a fala curta do personagem (use no máximo 1 chamada por interação do jogador). Para mundos 3D, faça algo explorável (câmera em terceira pessoa ou joystick por toque), com coisas para coletar e NPCs com IA().
+Fora dos blocos, fale normalmente. Nada ofensivo, sexual ou perigoso.`;
+function valida(t, d) {
+  d = String(d).trim();
+  if (t == 'imagem') { if (!/<svg[\s>]/i.test(d) || d.length > 40000) return null; return d.replace(/<script[\s\S]*?<\/script>/gi, '').replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '').replace(/\son\w+\s*=\s*("[^"]*"|'[^']*')/gi, '').replace(/javascript:/gi, ''); }
+  if (t == 'foto') return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d) && d.length <= 80000 ? d : null;
+  if (t == 'skin') { d = d.replace(/[<>&"']/g, '').slice(0, 8); return d || null; }
+  if (t == 'mapa') { const m = d.replace(/\s/g, '').match(/[012]{49}/); return m ? '0' + m[0].slice(1, 48) + '0' : null; }
+  if (t == 'som') {
+    try {
+      const j = JSON.parse(d.match(/\{[\s\S]*\}|\[[\s\S]*\]/)[0].replace(/([:\[,]\s*)\.(\d)/g, (m, p, q) => p + '0.' + q)), n = (Array.isArray(j) ? j : j.notas).slice(0, 160).map(x => ({ f: Math.min(4000, Math.max(40, +x.f || 440)), d: Math.min(1.5, Math.max(.03, +x.d || .15)), t: ['sine', 'square', 'sawtooth', 'triangle'].includes(x.t) ? x.t : 'square', v: x.f === 0 ? .0001 : Math.min(.5, Math.max(.02, +x.v || .2)), s: +x.s || 0 }));
+      return n.length ? JSON.stringify(n) : null;
+    } catch (e) { return null; }
+  }
+  if (t == 'jogo2d' || t == 'jogo3d') return /<(canvas|script|body|html)/i.test(d) && d.length <= 80000 ? d : null;
+  return null;
+}
+function tocar(notas) {
+  if (S.mute) return;
+  try {
+    const a = bip.c || (bip.c = new AudioContext()); let t = a.currentTime;
+    notas.forEach(n => { const o = a.createOscillator(), g = a.createGain(); o.type = n.t; o.frequency.setValueAtTime(n.f, t); if (n.s) o.frequency.linearRampToValueAtTime(Math.min(4000, Math.max(40, n.s)), t + n.d); g.gain.setValueAtTime(n.v, t); g.gain.linearRampToValueAtTime(.0001, t + n.d); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + n.d); t += n.d; });
+  } catch (e) {}
+}
+const sfx = (ev, f, d) => { try { if (S.sons?.[ev]) return tocar(JSON.parse(S.sons[ev])); } catch (e) {} bip(f, d); };
+function processar(txt, ai, label) {
+  const novos = [], limpo = txt.replace(CRIAR_RE, (m, t, n, c) => {
+    t = t.toLowerCase(); const d = TIPOS[t] && novos.length < 5 ? valida(t, c) : null;
+    if (d) { const it = { id: Date.now() + novos.length, tipo: t, nome: n.trim(), dados: d, ia: label || nm(ai) }; S.criacoes.unshift(it); novos.push(it); if (t.startsWith('jogo')) cnt('jogo'); ganhar(10); }
+    return '';
+  }).trim();
+  if (novos.length) save(); return { limpo, novos };
+}
+// ---------- Fase 2: co-criação, imagens por API, NPCs com IA ----------
+const imgSrc = c => c.tipo == 'foto' ? c.dados : 'data:image/svg+xml;utf8,' + encodeURIComponent(c.dados);
+let coRoom = null, coHost = false, coLast = 0, coBusy = false, coLog = [], coT = null, iaCalls = 0;
+async function gerarFoto(prov, p) {
+  let b64, mime = 'image/png';
+  if (prov == 'gpt') { const j = await post('https://api.openai.com/v1/images/generations', { authorization: 'Bearer ' + S.keys.gpt }, { model: 'gpt-image-1', prompt: p, size: '1024x1024' }); b64 = j.data[0].b64_json; }
+  else {
+    const j = await post(`https://generativelanguage.googleapis.com/v1beta/models/${S.models.imgGemini || 'gemini-2.5-flash-image'}:generateContent?key=${S.keys.gemini}`, {}, { contents: [{ parts: [{ text: p }] }] });
+    const part = (j.candidates?.[0]?.content?.parts || []).find(x => x.inlineData || x.inline_data); if (!part) throw new Error('a IA não devolveu imagem');
+    const d = part.inlineData || part.inline_data; b64 = d.data; mime = d.mimeType || d.mime_type || mime;
+  }
+  return new Promise((res, rej) => {
+    const im = new Image(); im.onerror = () => rej(new Error('imagem inválida'));
+    im.onload = () => { const w = 320, hg = Math.min(480, Math.max(160, Math.round(w * im.height / im.width))), c = document.createElement('canvas'); c.width = w; c.height = hg; c.getContext('2d').drawImage(im, 0, 0, w, hg); let q = .6, u = c.toDataURL('image/jpeg', q); while (u.length > 78000 && q > .2) { q -= .15; u = c.toDataURL('image/jpeg', q); } res(u); };
+    im.src = 'data:' + mime + ';base64,' + b64;
+  });
+}
+addEventListener('message', async e => {
+  const d = e.data, fr = document.querySelector('#gb iframe'); if (!d || !d.ia || !fr || e.source !== fr.contentWindow) return;
+  const ai = $('#cai')?.value || ids.find(i => S.keys[i]); let text = '(configure uma chave de IA para o NPC falar)';
+  if (iaCalls >= 25) text = '(limite de falas deste jogo atingido)';
+  else if (S.keys[ai]) { iaCalls++; toast('💬 NPC falando…'); const r = await run(ai, `Você é um personagem de jogo. Persona: ${d.persona}. O jogador diz: "${d.msg}". Responda como o personagem, em português, com no máximo 2 frases curtas, sem sair do personagem.`, 120); text = r.startsWith('[erro]') ? '…' : r.slice(0, 300); }
+  fr.contentWindow.postMessage({ iar: 1, id: d.id, text }, '*');
+});
+
+async function publicar(c) {
+  if (!S.sess) return toast('Entre na aba Nuvem para publicar.');
+  try { await sb('/rest/v1/criacoes', { m: 'POST', b: { tipo: c.tipo, nome: c.nome, autor: S.nome || 'Jogador', ia: c.ia || '', dados: c.dados } }); toast('Publicado na galeria ✓'); } catch (e) { toast('Erro: ' + e.message); }
+}
+let crHist = [], remixRef = null;
+function verImagem(c, box) {
+  box.innerHTML = '<button class="x" style="margin-bottom:8px;width:100%">Fechar</button><img style="width:100%;border-radius:10px;background:#fff"><p></p>';
+  box.querySelector('img').src = imgSrc(c); box.querySelector('p').textContent = c.nome; box.querySelector('.x').onclick = () => box.innerHTML = '';
+}
+function itemRow(c, ex = []) {
+  const d = document.createElement('div'), top = document.createElement('div'), s = document.createElement('span'), bt = document.createElement('div');
+  d.className = 'box'; top.className = 'row'; top.style.alignItems = 'center'; bt.className = 'row'; bt.style.marginTop = '6px';
+  s.textContent = TIPOS[c.tipo] + ' ' + c.nome + (c.autor ? ' · ' + c.autor : '') + (c.ia ? ' · ' + c.ia : ''); top.append(s);
+  const B = (t, f) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; return b; };
+  if (c.tipo == 'imagem' || c.tipo == 'foto') { const im = document.createElement('img'); im.src = imgSrc(c); im.style.cssText = 'width:48px;height:48px;flex:none;border-radius:8px;background:#fff'; top.prepend(im); bt.append(B('Ver', () => verImagem(c, $('#gb')))); }
+  else if (c.tipo == 'som') bt.append(B('▶️ Tocar', () => tocar(JSON.parse(c.dados))), B('⚔️ Golpe', () => { (S.sons = S.sons || {}).hit = c.dados; save(); toast('Som de golpe definido'); }), B('🏆 Vitória', () => { (S.sons = S.sons || {}).win = c.dados; save(); toast('Som de vitória definido'); }));
+  else if (c.tipo == 'skin') bt.append(B('Usar', () => { S.skin = c.dados; save(); toast('Skin equipada'); }));
+  else if (c.tipo == 'mapa') bt.append(B('Usar', () => { S.map = Array.from({ length: N }, (_, y) => [...c.dados.slice(y * N, y * N + N)].map(Number)); save(); toast('Mapa carregado'); }));
+  else bt.append(B('Jogar', () => playGame({ tipo: c.tipo == 'jogo3d' ? '3d' : '2d', html: c.dados }, $('#gb'))));
+  ex.forEach(([t, f]) => bt.append(B(t, f))); d.append(top, bt); return d;
+}
+function estudio() {
+  $('#v').innerHTML = `<small>Converse com uma IA criadora. Ela decide o que criar: imagens, sons, skins, mapas e jogos 2D e 3D. Tudo vai para a sua biblioteca.</small><div id="gb"></div>
+  <div class="row" style="margin-top:8px"><input id="sl" placeholder="Código da sala (vazio = criar)"><button id="sj">Co-criar</button></div><small id="sst"></small>
+  <select id="cai" style="margin-top:8px">${opts(0)}</select><div class="row" id="qk" style="flex-wrap:wrap;margin-top:6px"></div><div id="cm3" class="box" style="min-height:130px;max-height:42vh;overflow:auto"></div>
+  <div class="row"><input id="ct3" placeholder="Ex: crie um pacote de vulcão"><button id="cs3">Enviar</button></div><p id="cst"></p>
+  <details open><summary>📚 Minha biblioteca</summary><div id="bib"></div></details>
+  <details><summary>🕹️ Jogos prontos</summary><div id="gl"></div></details>
+  <details><summary>🎨 Imagem por API (GPT ou Gemini)</summary><div class="row"><select id="gp"><option value="gemini">Gemini</option><option value="gpt">GPT</option></select><input id="gt2" placeholder="descreva a imagem"></div><button class="go" id="gi2">Gerar imagem</button><p id="gst"></p></details>
+  <details><summary>🤝 Time de IAs (designer, programador, revisor)</summary><div class="row"><select id="t1">${opts(0)}</select><select id="t2">${opts(1)}</select><select id="t3">${opts(2)}</select></div><div class="row" style="margin-top:6px"><select id="tt"><option value="2d">2D</option><option value="3d">3D</option></select><input id="ti" placeholder="ideia do jogo"></div><button class="go" id="tb">Montar o jogo</button><p id="tst"></p></details>
+  <details><summary>🌐 Galeria da comunidade</summary><div class="row"><select id="gf"><option value="">Tudo</option>${Object.entries(TIPOS).map(([k, e]) => `<option value="${k}">${e} ${k}</option>`).join('')}</select><button id="gb2">Atualizar</button></div><div id="gg"></div></details>`;
+  GAMES.forEach(g => $('#gl').append(gRow(g)));
+  const add = (w, t, chips = []) => {
+    const m = $('#cm3'); if (!m) return; const p = document.createElement('p'), b = document.createElement('b'); b.textContent = w + ': '; p.append(b, t); p.style.whiteSpace = 'pre-wrap';
+    chips.forEach(c => { const s = document.createElement('div'); s.textContent = '✅ ' + TIPOS[c.tipo] + ' ' + c.nome + ' (na biblioteca)'; s.style.color = 'var(--gold)'; p.append(s); }); m.append(p); m.scrollTop = 1e9;
+  };
+  const bib = () => {
+    const L = $('#bib'); if (!L) return; L.innerHTML = ''; if (!S.criacoes.length) L.textContent = 'Vazia por enquanto. Peça algo para a IA!';
+    S.criacoes.forEach((c, n) => L.append(itemRow(c, [['🔁', () => { remixRef = c; $('#ct3').value = 'Remixe «' + c.nome + '»: '; $('#ct3').focus(); }], ['☁️', () => publicar(c)], ['🗑', () => { S.criacoes.splice(n, 1); save(); bib(); }]])));
+  };
+  crHist.forEach(([w, t]) => add(w, t)); bib();
+  const send = async () => {
+    const t = $('#ct3').value.trim(), ai = $('#cai').value, st = $('#cst'); if (!t) return;
+    if (coRoom) { $('#ct3').value = ''; try { await sb('/rest/v1/co_msgs', { m: 'POST', b: { sala: coRoom, autor: (S.nome || 'Jogador').slice(0, 30), texto: t } }); } catch (e) { st.textContent = 'Erro: ' + e.message; } return; }
+    if (!S.keys[ai]) return st.textContent = 'Falta a chave de ' + nm(ai) + '.';
+    const eu = S.nome || 'Você'; $('#ct3').value = ''; add(eu, t); crHist.push([eu, t]); st.textContent = '🛠️ ' + nm(ai) + ' está criando… (jogos podem levar 1 minuto)';
+    const lib = S.criacoes.slice(0, 10).map(c => c.nome + ' (' + c.tipo + ')').join(', ') || 'vazia', ctx = crHist.slice(-10).map(([w, x]) => w + ': ' + x).join('\n');
+    const ref = remixRef ? `\n\n[Item para remixar: ${remixRef.tipo} "${remixRef.nome}"]\n${remixRef.dados.slice(0, 12000)}` : ''; remixRef = null;
+    const r = await run(ai, `${SYS}\n\nBiblioteca do jogador: ${lib}.\n\nConversa:\n${ctx}${ref}\n\nResponda como ${nm(ai)}.`, 8000);
+    if (r.startsWith('[erro]')) { if ($('#cst')) $('#cst').textContent = ''; return add('Jogo', r); }
+    const { limpo, novos } = processar(r, ai); crHist.push([nm(ai), limpo]);
+    if ($('#cst')) $('#cst').textContent = ''; add(nm(ai), limpo || '(criei algo para você)', novos); bib();
+    if (/<criar/i.test(r) && !novos.length) add('Jogo', 'A IA tentou criar algo, mas o formato veio inválido ou cortado. Peça de novo, de preferência algo mais simples.');
+  };
+  $('#cs3').onclick = send; $('#ct3').onkeydown = e => { if (e.key == 'Enter') send(); };
+  const loadG = async () => {
+    const L = $('#gg'); if (!S.sess) return L.textContent = 'Entre na aba Nuvem para ver a galeria.'; L.textContent = '…';
+    try {
+      const f = $('#gf').value, r = await sb('/rest/v1/criacoes?select=id,tipo,nome,autor,ia,dados&order=id.desc&limit=20' + (f ? '&tipo=eq.' + f : '')); L.innerHTML = '';
+      r.forEach(x => { const d = valida(x.tipo, x.dados); if (!d) return; const c = { ...x, dados: d }; L.append(itemRow(c, [['⬇️ Guardar', () => { S.criacoes.unshift({ id: Date.now(), tipo: c.tipo, nome: c.nome, dados: c.dados, ia: c.ia }); save(); bib(); toast('Guardado na biblioteca'); }], ['🚩', () => denunciar('criacoes', x.id)]])); });
+      if (!L.children.length) L.textContent = 'Nada por aqui ainda.';
+    } catch (e) { L.textContent = 'Erro: ' + e.message; }
+  };
+  $('#gb2').onclick = loadG;
+  [['🌍 Mundo 3D', 'Crie um jogo3d: um mundo 3D explorável de '], ['🕹️ Jogo 2D', 'Crie um jogo2d sobre '], ['🖼️ Imagem', 'Crie uma imagem de '], ['🔊 Som', 'Crie um som de '], ['🗺️ Mapa', 'Crie um mapa com tema '], ['🎭 Skin', 'Crie uma skin de ']].forEach(([l, tx]) => { const b = document.createElement('button'); b.textContent = l; b.style.cssText = 'flex:1 1 30%;padding:8px'; b.onclick = () => { $('#ct3').value = tx; $('#ct3').focus(); }; $('#qk').append(b); });
+  const sst = t => { const s = $('#sst'); if (s) s.textContent = t; };
+  const coPoll = async () => {
+    if (!coRoom || !$('#cm3')) return clearInterval(coT);
+    try {
+      const m = await sb('/rest/v1/co_msgs?select=id,autor,texto&sala=eq.' + coRoom + '&id=gt.' + coLast + '&order=id.asc&limit=20'); let humano = false;
+      for (const x of m) {
+        coLast = x.id;
+        if (x.autor.startsWith('🤖')) { const { limpo, novos } = processar(x.texto, null, x.autor.slice(2).trim()); coLog.push([x.autor, limpo]); add(x.autor, limpo || '(criou algo)', novos); bib(); }
+        else { coLog.push([x.autor, x.texto]); add(x.autor, x.texto); humano = true; }
+      }
+      if (coHost && humano && !coBusy) {
+        coBusy = true; const ai = $('#cai')?.value;
+        try {
+          if (!ai || !S.keys[ai]) sst('Falta a chave da IA escolhida (anfitrião).');
+          else {
+            const lib = S.criacoes.slice(0, 10).map(c => c.nome + ' (' + c.tipo + ')').join(', ') || 'vazia', ctx = coLog.slice(-12).map(([w, t]) => w + ': ' + t).join('\n');
+            const r = await run(ai, `${SYS}\n\nVocê está numa sala de co-criação com vários jogadores. Biblioteca do anfitrião: ${lib}.\n\nConversa:\n${ctx}\n\nResponda a todos como ${nm(ai)}.`, 8000);
+            if (r.startsWith('[erro]')) sst(r); else await sb('/rest/v1/co_msgs', { m: 'POST', b: { sala: coRoom, autor: ('🤖 ' + nm(ai)).slice(0, 40), texto: r.slice(0, 80000) } });
+          }
+        } finally { coBusy = false; }
+      }
+    } catch (e) { sst('Erro: ' + e.message); }
+  };
+  $('#sj').onclick = () => {
+    if (coRoom) { coRoom = null; clearInterval(coT); sst('Saiu da sala.'); $('#sj').textContent = 'Co-criar'; return; }
+    if (!S.sess) return sst('Entre na aba Nuvem para co-criar.');
+    const c = $('#sl').value.trim().toUpperCase(); coHost = !c; coRoom = c || (Math.random().toString(36) + '0000').slice(2, 6).toUpperCase(); coLast = 0; coLog = [];
+    $('#cm3').innerHTML = ''; $('#sj').textContent = 'Sair da sala';
+    sst('Sala ' + coRoom + (coHost ? ': passe o código aos amigos. A IA escolhida aqui responde a todos.' : ': a IA do anfitrião responde a todos.'));
+    clearInterval(coT); coT = setInterval(coPoll, 3000); coPoll();
+  };
+  if (coRoom) { $('#sj').textContent = 'Sair da sala'; sst('Sala ' + coRoom + ' ativa.'); $('#cm3').innerHTML = ''; coLog.forEach(([w, t]) => add(w, t)); }
+  $('#gi2').onclick = async () => {
+    const prov = $('#gp').value, p = $('#gt2').value.trim(), st = $('#gst'); if (!p) return;
+    if (!S.keys[prov]) return st.textContent = 'Falta a chave de ' + nm(prov) + '.'; st.textContent = '🎨 gerando…';
+    try { const d = await gerarFoto(prov, p); S.criacoes.unshift({ id: Date.now(), tipo: 'foto', nome: p.slice(0, 40), dados: d, ia: nm(prov) }); ganhar(10); save(); bib(); st.textContent = 'Pronto! Veja na biblioteca ✓'; } catch (e) { st.textContent = 'Erro: ' + e.message; }
+  };
+  $('#tb').onclick = async () => {
+    const [a1, a2, a3] = [$('#t1').value, $('#t2').value, $('#t3').value], dim = $('#tt').value, idea = $('#ti').value.trim(), st = $('#tst');
+    if (!idea) return st.textContent = 'Descreva a ideia.';
+    const sem = [...new Set([a1, a2, a3].filter(i => !S.keys[i]))].map(nm); if (sem.length) return st.textContent = 'Falta a chave de: ' + sem.join(', ');
+    const tipo = dim == '3d' ? 'jogo3d' : 'jogo2d', tec = dim == '3d' ? 'three.js r149 (THREE já carregado)' : 'canvas';
+    try {
+      st.textContent = `1/3 🎨 ${nm(a1)} (designer) está planejando…`;
+      const spec = await run(a1, `Você é o game designer. Escreva uma especificação curta (máximo 12 linhas, em português) de um jogo ${dim.toUpperCase()} para celular sobre: ${idea}. Inclua objetivo, controles por toque, regras, pontuação, visual e sons. Sem código.`, 700);
+      if (spec.startsWith('[erro]')) throw new Error(spec);
+      st.textContent = `2/3 💻 ${nm(a2)} (programador) está codando…`;
+      const code = await run(a2, `Você é o programador. Implemente esta especificação como UM arquivo HTML completo (${tec}, CSS e JS embutidos, sem bibliotecas externas, sem rede, tela cheia, toque e setas, com recomeço). Pode usar WebAudio para sons. Responda SOMENTE com o HTML.\n\nEspecificação:\n${spec}`, 8000);
+      if (code.startsWith('[erro]')) throw new Error(code);
+      st.textContent = `3/3 🔍 ${nm(a3)} (revisor) está revisando…`;
+      const rev = await run(a3, `Você é o revisor. Leia o jogo abaixo, procure bugs (erros de JS, controles quebrados, jogo impossível, falta de recomeço) e devolva o HTML COMPLETO já corrigido. Responda SOMENTE com o HTML.\n\n${code.slice(0, 30000)}`, 8000);
+      const pick = s => { const m = s.match(/```(?:html)?\s*([\s\S]*?)```/); return valida(tipo, m ? m[1] : s); };
+      const final = (!rev.startsWith('[erro]') && pick(rev)) || pick(code); if (!final) throw new Error('o time não entregou um jogo válido');
+      S.criacoes.unshift({ id: Date.now(), tipo, nome: idea.slice(0, 40), dados: final, ia: `${nm(a1)}+${nm(a2)}+${nm(a3)}`.slice(0, 40) }); cnt('jogo'); ganhar(30); save(); bib();
+      if ($('#tst')) { $('#tst').textContent = '✅ Pronto! Veja na biblioteca.'; playGame({ tipo: dim, html: final }, $('#gb')); }
+    } catch (e) { if ($('#tst')) $('#tst').textContent = 'Erro: ' + e.message; }
+  };
+}
+
+// ---------- Loja, Arena Pro e criadores ----------
+const LOJA_ON = false; // mude para true quando ligar os pagamentos (veja LOJA_E_PAGAMENTOS.md)
+if (LOJA_ON) { GRUPOS[4].t.push('loja'); ROT.loja = 'Loja'; }
+const brl = c => 'R$ ' + (c / 100).toFixed(2).replace('.', ',');
+AI.pro = { n: 'Arena IA ⭐Pro', m: 'incluída', ask: async (k, m, p, mt) => (await sb('/functions/v1/ia-pro', { m: 'POST', b: { prompt: p, max_tokens: mt } })).text };
+if (LOJA_ON) ids.push('pro');
+async function syncPro() {
+  if (!S.sess) return false;
+  try {
+    const a = await sb('/rest/v1/assinaturas?select=ate&user_id=eq.' + S.sess.user.id), ok = !!a[0] && new Date(a[0].ate) > new Date();
+    if (ok) S.keys.pro = 'pro'; else delete S.keys.pro; save(); return ok ? a[0].ate : false;
+  } catch (e) { return false; }
+}
+async function pagar(tipo, item) {
+  const m = $('#lm');
+  try {
+    m.textContent = 'Abrindo o pagamento…';
+    const id = await sb('/rest/v1/rpc/criar_pedido', { m: 'POST', b: { p_tipo: tipo, p_item: item || null } });
+    const r = await sb('/functions/v1/criar-pagamento', { m: 'POST', b: { pedido: id } });
+    if (window.Capacitor?.Plugins?.Browser) Capacitor.Plugins.Browser.open({ url: r.url }); else window.open(r.url, '_blank');
+    m.textContent = 'Pague na página que abriu e depois toque em "Já paguei: atualizar".';
+  } catch (e) { m.textContent = 'Erro: ' + e.message; }
+}
+function loja() {
+  if (!S.sess) { $('#v').innerHTML = '<small>Entre na aba Nuvem para usar a loja.</small>'; return; }
+  const uid = S.sess.user.id; $('#v').innerHTML = '<p id="ls0">Carregando…</p>';
+  (async () => {
+    try {
+      const [pro, inv, itens, cri, gan, cf] = await Promise.all([syncPro(), sb('/rest/v1/inventario?select=item_id&user_id=eq.' + uid),
+        sb('/rest/v1/itens?select=id,tipo,nome,payload,preco_centavos,so_pro,criador,criador_nome&order=id.desc&limit=40'),
+        sb('/rest/v1/criadores?select=user_id&user_id=eq.' + uid), sb('/rest/v1/ganhos?select=liquido,sacado,created_at&criador=eq.' + uid), sb('/rest/v1/config?select=chave,valor')]);
+      if (!$('#ls0')) return;
+      const C = Object.fromEntries(cf.map(x => [x.chave, x.valor])), pct = 100 - C.comissao_plataforma_pct;
+      $('#v').innerHTML = `<div class="box">⭐ <b>Arena Pro</b><p>${pro ? 'Ativo até ' + new Date(pro).toLocaleDateString('pt-BR') : 'Inativo'}</p><small>Inclui a IA "Arena IA ⭐Pro" sem precisar de chave (${C.limite_ia_pro_dia} mensagens por dia) e skins exclusivas.</small><button class="go" id="bp">Passe de 30 dias — ${brl(C.passe_pro_centavos)}</button></div>
+      <details open><summary>🛍️ Skins e mapas</summary><div id="li"></div></details>
+      <details><summary>🎨 Criar e vender</summary><div id="cr2"></div></details><p id="lm"></p><button id="la" style="width:100%">Já paguei: atualizar</button>`;
+      $('#bp').onclick = () => pagar('passe_pro'); $('#la').onclick = loja;
+      itens.forEach(x => {
+        const dono = inv.some(i => i.item_id == x.id) || (x.so_pro && pro) || x.criador == uid;
+        const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('button'), rp = document.createElement('button');
+        d.className = 'box row'; s.textContent = (x.tipo == 'skin' ? x.payload : '🗺️') + ' ' + x.nome + ' · ' + x.criador_nome + (x.so_pro ? ' · Pro' : ' · ' + brl(x.preco_centavos));
+        if (x.so_pro && !pro) { b.textContent = 'Só Pro'; b.disabled = true; }
+        else if (dono) { b.textContent = 'Usar'; b.onclick = () => { if (x.tipo == 'skin') S.skin = x.payload; else S.map = Array.from({ length: N }, (_, y) => [...x.payload.slice(y * N, y * N + N)].map(Number)); save(); $('#lm').textContent = 'Equipado ✓'; }; }
+        else { b.textContent = 'Comprar'; b.onclick = () => pagar('item', x.id); }
+        rp.textContent = '🚩'; rp.onclick = () => denunciar('itens', x.id); d.append(s, b, rp); $('#li').append(d);
+      });
+      const R = $('#cr2'), T = async f => { try { await f(); } catch (e) { $('#lm').textContent = 'Erro: ' + e.message; } };
+      if (!cri.length) {
+        R.innerHTML = `<small>Para vender na loja você paga uma taxa única de criador. Depois fica com ${pct}% de cada venda.</small><button class="go" id="bc">Virar criador — ${brl(C.taxa_criador_centavos)}</button>`;
+        $('#bc').onclick = () => pagar('taxa_criador');
+      } else {
+        const velho = g => new Date(g.created_at) < Date.now() - 14 * 864e5, pend = gan.filter(g => !g.sacado);
+        const disp = pend.filter(velho).reduce((a, g) => a + g.liquido, 0), esp = pend.reduce((a, g) => a + g.liquido, 0) - disp;
+        R.innerHTML = `<small>Você fica com ${pct}% de cada venda. O valor fica disponível para saque 14 dias depois da venda.</small>
+        <label>Tipo</label><select id="ct"><option value="skin">Skin (símbolo)</option><option value="mapa">Mapa (o que está na aba Mapa)</option></select>
+        <label>Nome</label><input id="cn2" maxlength="40"><label>Símbolo (só para skin, ex: 🐺)</label><input id="cy" maxlength="8"><label>Preço (R$ 1 a 500)</label><input id="cp" type="number" min="1" max="500" value="5">
+        <button class="go" id="bv">Publicar na loja</button><p>💰 Disponível: ${brl(disp)} · Em espera: ${brl(esp)}</p><label>Sua chave Pix para o saque</label><input id="px"><button id="bs" style="margin-top:8px;width:100%">Pedir saque (mínimo ${brl(C.saque_minimo_centavos)})</button>`;
+        $('#bv').onclick = () => T(async () => { await sb('/rest/v1/rpc/criar_item', { m: 'POST', b: { p_tipo: $('#ct').value, p_nome: $('#cn2').value.trim(), p_payload: $('#ct').value == 'skin' ? $('#cy').value.trim() : S.map.flat().join(''), p_preco: Math.round(+$('#cp').value * 100) } }); loja(); });
+        $('#bs').onclick = () => T(async () => { $('#lm').textContent = await sb('/rest/v1/rpc/pedir_saque', { m: 'POST', b: { p_pix: $('#px').value.trim() } }); });
+      }
+    } catch (e) { const l = $('#ls0'); if (l) l.textContent = 'Erro: ' + e.message; }
+  })();
+}
+if (S.sess && LOJA_ON) syncPro();
+
+// ---------- Progressão: nível, missões, conquistas ----------
+const lvl = xp => Math.floor(Math.sqrt(xp / 50)) + 1;
+const MIS = [{ k: 'bat', t: 'Vença uma batalha', p: 100 }, { k: 'quiz', t: 'Acerte uma pergunta do Quiz', p: 60 }, { k: 'jogo', t: 'Jogue um jogo do Estúdio', p: 50 }];
+const ACH = [['🥇 Primeira vitória', () => (S.vit || 0) >= 1], ['🏆 10 vitórias', () => (S.vit || 0) >= 10], ['🗺️ Arquiteto (edite um mapa)', () => (S.st?.mapa || 0) >= 1],
+  ['🎮 Dev de games (guarde um jogo feito por IA)', () => (S.st?.jogo || 0) >= 1], ['🌐 Duelista online', () => (S.st?.online || 0) >= 1], ['🧠 Sabichão (5 acertos no Quiz)', () => (S.st?.quiz || 0) >= 5], ['⭐ Nível 5', () => lvl(S.xp || 0) >= 5]];
+const hoje = () => new Date().toISOString().slice(0, 10);
+const dia = () => { if (!S.dia || S.dia.d != hoje()) S.dia = { d: hoje(), ok: {} }; return S.dia; };
+function toast(t) { const d = document.createElement('div'); d.id = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); }
+function ganhar(xp) { const a = lvl(S.xp || 0); S.xp = (S.xp || 0) + xp; if (lvl(S.xp) > a) toast('Subiu para o nível ' + lvl(S.xp) + '! 🎉'); save(); head(); }
+function evento(k) { const m = MIS.find(x => x.k == k); if (!m || dia().ok[k]) return; S.dia.ok[k] = 1; S.coins += m.p; ganhar(20); toast('Missão cumprida! +' + m.p + ' 🪙'); }
+function cnt(k) { S.st = S.st || {}; S.st[k] = (S.st[k] || 0) + 1; save(); }
+function perfilHtml() {
+  const x = S.xp || 0, n = lvl(x), ini = 50 * (n - 1) ** 2, fim = 50 * n ** 2, p = Math.round((x - ini) / (fim - ini) * 100), d = dia();
+  return `<div class="box"><b>Nível ${n}</b> · ${x} XP<div class="hpb"><i style="width:${p}%;background:var(--gold)"></i></div></div>
+  <div class="box"><b>Missões de hoje</b>${MIS.map(m => `<div>${d.ok[m.k] ? '✅' : '⬜'} ${m.t} · +${m.p} 🪙</div>`).join('')}</div>
+  <div class="box"><b>Conquistas</b>${ACH.map(([t, f]) => `<div>${f() ? '✅' : '🔒'} ${t}</div>`).join('')}</div><b>Ranking Elo</b>`;
+}
+
+const AJUDA = "<details open><summary>O que é o IA Arena</summary><p>Um jogo onde IAs reais duelam, lutam num mapa, fazem tarefas com ferramentas MCP e você aposta moedas em quem vai ganhar. Você também joga: contra IAs ou contra outro jogador online. Tudo fica salvo só no seu celular.</p></details><details><summary>Navegação</summary><ul><li>A barra de baixo tem 5 áreas: <b>Início</b>, <b>Jogar</b>, <b>Estúdio</b>, <b>Online</b> e <b>Perfil</b>. Cada área tem abas na linha de cima.</li><li>O <b>Início</b> mostra seu nível, as missões do dia e atalhos para tudo.</li></ul></details><details><summary>Usar no navegador (site)</summary><ul><li>Abra o endereço do site no celular ou no PC. No celular, use o menu do navegador e toque em <b>Adicionar à tela inicial</b> para instalar como app, no Android e no iPhone.</li><li>Funciona igual ao app. Algumas IAs bloqueiam chamadas feitas por navegador. Se aparecer erro de rede com uma delas, use o app Android.</li><li>No site, um servidor local (Ollama no seu computador) não funciona, porque o navegador bloqueia.</li></ul></details><details><summary>Primeiros passos</summary><ul><li>Abra a aba <b>Chaves</b> e cole a chave de pelo menos uma IA (veja a seção abaixo para chaves grátis).</li><li>Toque em <b>Salvar</b>.</li><li>Vá para <b>Duelo</b> ou <b>Batalha</b> e jogue. Você começa com 1000 moedas.</li></ul></details><details><summary>Chaves de API e IAs grátis</summary><p>Cada IA precisa de uma chave, que você cria no site do serviço. Os planos grátis e seus limites mudam com o tempo, confira no site.</p><ul><li><b>Gemini:</b> crie a chave em aistudio.google.com. Tem plano grátis.</li><li><b>Groq:</b> console.groq.com. Plano grátis, muito rápido.</li><li><b>OpenRouter:</b> openrouter.ai. Use modelos com final <code>:free</code>, como o que já vem preenchido.</li><li><b>Cerebras:</b> cloud.cerebras.ai. Plano grátis.</li><li><b>Mistral:</b> console.mistral.ai. Tem plano grátis para testes.</li><li><b>Hugging Face:</b> huggingface.co/settings/tokens. Plano grátis limitado.</li><li><b>Cohere:</b> dashboard.cohere.com. Chave de teste grátis.</li><li><b>Claude, GPT, DeepSeek, Grok:</b> pagas, você coloca crédito no site.</li><li>Os nomes dos modelos mudam. Se der erro de modelo, edite o campo <b>Modelo</b> da IA com um nome atual do site dela.</li></ul></details><details><summary>Adicionar qualquer outra IA</summary><ul><li>Na aba <b>Chaves</b>, use <b>Adicionar outra IA</b>. Serve qualquer serviço compatível com OpenAI: Together, Perplexity, LM Studio, vLLM, e outros.</li><li>Informe um nome, a URL completa (termina em <code>/v1/chat/completions</code>) e o modelo. Depois cole a chave na caixa que aparece.</li><li><b>IA no seu computador (Ollama ou LM Studio):</b> use o IP do computador na mesma rede Wi-Fi, por exemplo <code>http://192.168.0.10:11434/v1/chat/completions</code>. Na chave, escreva qualquer coisa, como <code>local</code>.</li></ul></details><details><summary>Duelo de texto</summary><ul><li>Escolha duas IAs e um desafio (ou escreva o seu).</li><li>As duas respondem ao mesmo tempo e uma terceira IA, que tenha chave, dá as notas de 0 a 10. Sem terceira IA, o juiz é uma das duas lutadoras e o jogo avisa.</li><li>Você pode apostar em uma delas. Acertou, ganha o valor apostado. Errou, perde.</li></ul></details><details><summary>Batalha no mapa</summary><ul><li>Cada lutadora escolhe uma classe: <b>⚔️ Guerreiro</b> (12 de vida, bate de perto com 3 de dano), <b>🏹 Arqueiro</b> (9 de vida, atira até 3 casas em linha reta, sem parede no meio, com 2 de dano) ou <b>⚡ Ladino</b> (10 de vida, anda 2 casas por turno e bate de perto com 2 de dano).</li><li>A cada turno ela anda (cima, baixo, esquerda, direita) ou ataca 💥. Pisar em 💚 cura 2.</li><li>Vence quem zerar a vida do outro. Passando de 40 turnos, vence quem tem mais vida.</li><li>Em <b>Estratégia</b>, escreva instruções para a IA, como \"fique longe e use as curas\". Quem escreve melhor os comandos luta melhor.</li><li>Escolha <b>Você</b> para jogar com os botões, o controle ou o teclado. Dá para mudar a velocidade e ligar o <b>Narrador</b>, que conta a luta em poucas frases.</li><li>Barras de vida e o histórico das últimas jogadas ficam na tela. Aposte antes de começar, como no duelo.</li></ul></details><details><summary>Editor de mapas</summary><ul><li>Na aba <b>Mapa</b>, toque nos quadrados para trocar entre vazio, parede 🧱 e cura 💚.</li><li><b>IA cria mapa:</b> descreva um tema (ex.: labirinto com curas no meio) e uma IA com chave desenha o mapa.</li><li><b>Aleatório</b> cria um mapa novo e <b>Limpar</b> zera tudo.</li><li>O <b>código do mapa</b> pode ser enviado para amigos. Eles colam no campo e tocam em <b>Carregar</b>.</li></ul></details><details><summary>Online 1 contra 1</summary><ul><li>Um jogador abre a aba <b>Online</b> e toca em <b>Criar sala</b>. Aparece um código de 4 letras.</li><li>O outro jogador digita o código e toca em <b>Entrar</b>.</li><li>O anfitrião toca em <b>Começar batalha</b>. Cada um joga no seu celular, no mapa do anfitrião.</li><li>Os dois precisam estar com internet. Em algumas redes de celular a conexão pode não fechar. Tente trocar para Wi-Fi.</li></ul></details><details><summary>Minijogos</summary><ul><li><b>Quiz da IA:</b> uma IA inventa a pergunta. Acertou, ganha 50 moedas.</li><li><b>Reflexo:</b> espere o botão ficar verde e toque. Quanto mais rápido, mais moedas. Não precisa de chave.</li></ul></details><details><summary>Agente e MCP</summary><ul><li>MCP é um jeito de ligar as IAs a ferramentas (arquivos, buscas, apps). Você precisa da URL de um servidor MCP que funcione por HTTP.</li><li>Cole a URL (e o token, se tiver) na aba <b>Chaves</b>, em <b>Servidor MCP</b>, e salve.</li><li>Na aba <b>Agente</b>, escolha uma IA, escreva a tarefa e toque em <b>Executar</b>. A IA usa as ferramentas do servidor, em até 5 passos, e mostra a resposta.</li></ul></details><details><summary>Controles: gamepad e teclado</summary><ul><li>Conecte um controle Bluetooth ao celular (Xbox, PlayStation ou genérico). Aparece 🎮 ao lado das moedas.</li><li>Na batalha: o direcional ou o analógico esquerdo anda, e os botões A (✕), X (□) ou o gatilho direito batem.</li><li>No teclado (útil no PC, no futuro): setas ou WASD andam e a barra de espaço bate.</li><li>O celular vibra e toca um som quando alguém leva um golpe. Dá para desligar em <b>Chaves → Perfil e save</b>.</li></ul></details><details><summary>Chat</summary><ul><li><b>Chat com IAs:</b> na aba <b>Chat</b>, converse com uma IA, ou toque em <b>Perguntar a todas as IAs</b> para comparar as respostas de todas que têm chave.</li><li><b>Chat online:</b> na aba <b>Online</b>, o campo de chat da sala conversa com o outro jogador.</li><li>Se uma IA não responder, falta a chave dela.</li><li><b>🤖 Chamar IA:</b> no chat global (aba Nuvem) e no chat da sala online, uma IA com a sua chave entra na conversa com uma mensagem curta, e todos veem.</li></ul></details><details><summary>Perfil, save e backup</summary><ul><li>O jogo salva sozinho a cada ação, neste celular.</li><li>Em <b>Chaves → Perfil e save</b> você muda o nome, escolhe seu ícone na batalha e liga ou desliga som e vibração.</li><li><b>Copiar save</b> gera um código com moedas, ranking, mapa e perfil. Suas chaves não vão junto. Guarde em um lugar seguro.</li><li><b>Colar save</b> restaura o progresso a partir do código, até em outro celular.</li><li><b>Zerar</b> volta as moedas e o ranking ao início e mantém suas chaves. Toque duas vezes para confirmar.</li></ul></details><details><summary>Nuvem: conta, save e rankings globais</summary><ul><li>Na aba <b>Nuvem</b>, crie uma conta com e-mail e senha. Abra o link de confirmação que chega no seu e-mail e depois toque em <b>Entrar</b>.</li><li><b>Salvar na nuvem</b> e <b>Baixar da nuvem</b> levam seu progresso (moedas, ranking, mapa e jogos) para qualquer celular. Suas chaves de IA nunca vão para a nuvem.</li><li>O <b>ranking global</b> mostra os jogadores com mais moedas e as IAs com mais vitórias entre todos os jogadores. Ele atualiza depois de cada duelo e batalha. O servidor limita quanto um jogador pode ganhar por minuto para dificultar trapaça, mas os números ainda vêm do app, então não são à prova de trapaça.</li><li>Em <b>Mapas da comunidade</b> você publica o seu mapa e usa os de outros jogadores.</li><li>O <b>chat global</b> é para todos que estão com conta. Seja gentil.</li></ul></details><details><summary>Estúdio criativo (IA criadora)</summary><ul><li>Na aba <b>Estúdio</b>, escolha uma IA e converse com ela. Ela tem liberdade: pode criar <b>imagens</b>, <b>sons</b>, <b>skins</b>, <b>mapas</b> e <b>jogos 2D e 3D</b> quando você pedir, ou quando achar boa ideia. Os botões rápidos (🌍 Mundo 3D, 🕹️ Jogo 2D, 🖼️ Imagem…) já começam a frase para você.</li><li>Tudo que ela cria vai para a <b>biblioteca</b>. Toque em <b>Ver</b>, <b>Tocar</b>, <b>Usar</b> ou <b>Jogar</b>. Skins equipam a sua lutadora, mapas viram o mapa da batalha, e sons podem ser o som de <b>golpe</b> ou de <b>vitória</b>.</li><li><b>🔁 Remixar:</b> toque no item, escreva a mudança (\"coloque um chefe final\") e a IA refaz a partir dele.</li><li><b>Co-criar com amigos:</b> com conta na Nuvem, toque em <b>Co-criar</b> (campo vazio) para abrir uma sala e passe o código. Quem entra digita o código. Todos conversam com a mesma IA, a do anfitrião, e tudo que ela cria vai para a biblioteca de cada um. As salas não são privadas.</li><li><b>Imagem por API:</b> gere uma imagem de verdade com o Gemini ou o GPT (precisa da chave deles, e o custo é seu). Ela vira uma foto na biblioteca.</li><li><b>Time de IAs:</b> escolha 3 IAs diferentes. Uma planeja o jogo (designer), outra programa e a terceira revisa e corrige. O resultado cai na biblioteca.</li><li><b>NPCs com IA:</b> jogos criados podem ter personagens que conversam de verdade. Abra \"Conversa com o Mago\" nos jogos prontos. Cada jogo pode usar até 25 falas, com a IA escolhida no Estúdio e a sua chave.</li><li><b>☁️ Publicar</b> coloca o item na <b>Galeria da comunidade</b>. Lá você testa o que outros criaram, guarda e denuncia com 🚩.</li><li>As IAs variam muito. Se algo vier quebrado ou cortado, peça de novo com uma ideia mais simples. Jogos são os itens mais difíceis.</li><li>Todo jogo roda isolado: não enxerga suas chaves, seu save nem a internet. Imagens SVG e sons são só dados, sem código.</li></ul></details><details><summary>Salas abertas (busca de adversário)</summary><ul><li>Com conta na <b>Nuvem</b>, a sala que você cria na aba <b>Online</b> aparece na lista <b>Salas abertas</b> de todos os jogadores. Quem quiser te enfrentar toca em <b>Entrar</b>.</li><li>Toque em <b>Atualizar lista</b> para ver as salas novas. A sala some depois de 15 minutos ou quando a batalha começa.</li></ul></details><details><summary>Desafio de prestígio (valendo pontos entre jogadores)</summary><ul><li><b>Prestígio</b> é uma pontuação virtual e gratuita, ⭐. Todo jogador começa com 1000. Ela não vale dinheiro e não pode ser comprada, vendida nem trocada por prêmios. Não é aposta.</li><li>Na aba <b>Online</b> (com conta na Nuvem), escreva quantos pontos o duelo vale (de 10 a 200) antes de <b>Criar sala</b>. Com 0, o jogo é amistoso.</li><li>Seu desafio aparece em <b>Salas abertas</b> com o botão <b>Aceitar</b>. Quem aceitar entra na sala e vocês lutam.</li><li>No fim, os dois celulares enviam o resultado ao servidor. Só se os dois confirmarem o mesmo vencedor o prestígio muda. Se os resultados não baterem, nada muda.</li><li>Você nunca perde mais prestígio do que tem. O ⭐ de cada jogador aparece no ranking global.</li></ul></details><details><summary>Denúncias e conta</summary><ul><li>Toque em 🚩 em um mapa, jogo ou mensagem para denunciar. Com 3 denúncias o item some para todos.</li><li>As mensagens do chat global são apagadas depois de 2 dias.</li><li><b>Excluir minha conta</b> (aba Nuvem) apaga sua conta e tudo que você publicou. Toque duas vezes para confirmar.</li></ul></details><details><summary>Nível, missões e conquistas</summary><ul><li>Você ganha XP ao lutar, vencer, acertar o Quiz, jogar no Estúdio e criar coisas com a IA. O nível aparece ao lado das moedas.</li><li>Na aba <b>Ranking</b> ficam as <b>missões do dia</b> (que dão moedas e zeram todo dia) e as <b>conquistas</b>.</li></ul></details><details><summary>Moedas e ranking</summary><ul><li>Moedas mudam com apostas, quiz e reflexo. O <b>Ranking</b> mostra a pontuação Elo de cada IA e a sua, calculada pelos duelos e batalhas que você já fez.</li></ul></details><details><summary>Problemas comuns</summary><ul><li><b>Falta a chave de…:</b> abra <b>Chaves</b>, cole a chave e toque em <b>Salvar</b>.</li><li><b>[erro] …:</b> a mensagem vem da própria IA. Chave errada, limite do plano grátis ou modelo que não existe mais são os motivos mais comuns.</li><li><b>IA anda errado na batalha:</b> quando a IA não responde certo, o jogo faz um movimento aleatório no lugar.</li><li><b>Nuvem pede confirmação de e-mail:</b> abra o link que o Supabase enviou. Se o e-mail não chegar, veja a caixa de spam e tente de novo mais tarde, pois o envio grátis tem limite.</li><li><b>O build deu ❌ no GitHub:</b> abra a execução, copie o erro e peça ajuda.</li></ul></details>";
+function ajuda() { $('#v').innerHTML = AJUDA; }
+
+if ('serviceWorker' in navigator && !window.Capacitor && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+head(); tab('inicio');
+</script>
+</body>
+</html>
