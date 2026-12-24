@@ -1,7 +1,14 @@
 {
-  "appId": "com.iaarena.game",
-  "appName": "IA Arena",
+  "appId": "com.forjai.app",
+  "appName": "Forjaí",
   "webDir": "www",
-  "server": { "androidScheme": "https", "cleartext": true },
-  "plugins": { "CapacitorHttp": { "enabled": true } }
+  "server": {
+    "androidScheme": "https",
+    "cleartext": true
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
 }

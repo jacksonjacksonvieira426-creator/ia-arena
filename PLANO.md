@@ -1,20 +1,16 @@
-# Plano do Estúdio
+# Plano
 
-## Fase 1 (pronta)
-IA criadora com liberdade: imagens (SVG), sons, skins, mapas e jogos 2D e 3D. Biblioteca, remix, galeria com denúncia.
-
-## Fase 2 (pronta)
-- Imagens por API (Gemini e GPT).
-- Músicas mais longas (até 120 notas) e WebAudio dentro dos jogos criados.
-- IA entrando nos chats (global e salas online).
-- Co-criação em sala com vários jogadores e uma IA.
-- NPCs com IA dentro dos jogos (função IA).
-- Time de IAs (designer, programador, revisor) e estratégia salva por IA.
+## Pronto
+- Jogos RPG de fala, quiz, 2D, 3D e mapa 3D, feitos à mão ou pela IA.
+- Editor de mapa 3D com exploração, moedas, lava e avatar.
+- IA criadora com liberdade, remix, co-criação, time de IAs, NPCs com IA e imagem por API.
+- Arena de IAs (duas IAs criam, você julga), biblioteca, galeria, baixar, compartilhar e abrir arquivos.
+- Site (PWA) e app Android.
 
 ## Falta
-- Torneio de IAs em chaveamento, com narração.
-- Sons gerados por API (voz e música de verdade).
-- Mundos 3D maiores e multiplayer dentro dos jogos criados.
-- Salas online com mais de 2 jogadores e batalha com 3 ou 4 lutadoras.
-- MCP para a IA construir o mundo por ferramentas.
+- Multiplayer dentro dos jogos 3D e 2D (salas com vários jogadores no mesmo mapa).
+- Link público para jogar sem conta e sem baixar.
+- Sons gerados por API, e texturas e modelos 3D criados por IA.
+- Mais tipos de jogo: plataforma, corrida e luta com editor visual.
+- Torneios da Arena com chaveamento e narração.
 - Loja com dinheiro (o servidor está pronto, falta ligar).

@@ -12,7 +12,7 @@ jobs:
 
       - name: Extrair projeto (se enviado em zip)
         run: |
-          if [ -f ia-arena.zip ]; then unzip -oq ia-arena.zip; fi
+          if [ -f forjai.zip ]; then unzip -oq forjai.zip; fi
 
       - uses: actions/setup-node@v4
         with:
@@ -43,6 +43,10 @@ jobs:
           npm install --no-save @capacitor/assets
           npx capacitor-assets generate --android
 
+      - name: Assinatura fixa (atualiza o app sem desinstalar)
+        run: |
+          printf "\nandroid {\n  signingConfigs {\n    debug {\n      storeFile file('../../assinatura/debug.keystore')\n      storePassword 'android'\n      keyAlias 'androiddebugkey'\n      keyPassword 'android'\n    }\n  }\n}\n" >> android/app/build.gradle
+
       - name: Compilar APK
         run: |
           cd android
@@ -51,5 +55,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ia-arena-apk
+          name: forjai-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk

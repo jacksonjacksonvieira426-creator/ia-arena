@@ -1,4 +1,4 @@
-# Publicar e manter o IA Arena
+# Publicar e manter o Forjaí
 
 ## Manter o servidor grátis ativo
 O Supabase grátis pausa projetos parados. Para evitar, crie no GitHub o arquivo `.github/workflows/keepalive.yml` com o conteúdo de `keepalive.yml` (do zip). Ele faz uma visita ao servidor duas vezes por semana.
@@ -14,7 +14,7 @@ Itens denunciados por 3 jogadores somem sozinhos. Como dono, você também pode 
 5. Conteúdo de usuário (chat, mapas, jogos) exige moderação. As denúncias já funcionam.
 
 ## Aviso legal sobre apostas (informação geral, não é consultoria jurídica)
-No Brasil, apostas com dinheiro ou bens de valor econômico são reguladas e exigem autorização (Lei 14.790/2023 e normas da área). Para o IA Arena continuar fora dessa regra, mantenha sempre:
+No Brasil, apostas com dinheiro ou bens de valor econômico são reguladas e exigem autorização (Lei 14.790/2023 e normas da área). Para o Forjaí continuar fora dessa regra, mantenha sempre:
 1. Moedas e prestígio **gratuitos**, sem nunca vender, nem por compra dentro do app nem por fora.
 2. **Nenhum saque** ou troca por dinheiro, vale-presente, Pix, itens ou qualquer prêmio com valor real.
 3. Nenhuma transferência livre de pontos entre jogadores. Hoje eles só mudam pelo resultado de uma partida confirmada pelos dois lados.

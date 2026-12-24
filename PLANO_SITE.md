@@ -1,4 +1,4 @@
-# Plano: IA Arena como site
+# Plano: Forjaí como site
 
 ## Vale a pena? Sim, junto com o app
 O jogo já é uma página web. O mesmo código vira:
@@ -26,6 +26,6 @@ O jogo já é uma página web. O mesmo código vira:
 ## Passos
 1. Criar `.github/workflows/pages.yml` com o conteúdo de `pages.yml`.
 2. No GitHub: Settings → Pages → Source → GitHub Actions.
-3. Subir o `ia-arena.zip`. O link do site aparece na aba Actions, no fim da execução, e em Settings → Pages.
+3. Subir o `forjai.zip`. O link do site aparece na aba Actions, no fim da execução, e em Settings → Pages.
 4. Abrir o link no celular e usar **Adicionar à tela inicial**.
 5. Depois: domínio próprio, página de apresentação e galeria pública.

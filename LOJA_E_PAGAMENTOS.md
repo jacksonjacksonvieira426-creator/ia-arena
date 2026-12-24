@@ -1,4 +1,4 @@
-# Loja, Arena Pro e pagamentos (guia do dono)
+# Loja, Forjaí Pro e pagamentos (guia do dono)
 
 > **A loja está desligada por enquanto.** Para ligar depois, abra o `www/index.html`, procure `LOJA_ON = false` e troque por `true`. O servidor já está pronto.
 

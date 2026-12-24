@@ -1,4 +1,4 @@
-# Política de Privacidade — IA Arena
+# Política de Privacidade — Forjaí
 
 Última atualização: dezembro de 2026. Contato: [coloque aqui o seu e-mail]
 
@@ -6,7 +6,7 @@
 
 **O que vai para a nuvem (só se você criar uma conta):** e-mail, nome de jogador, save do jogo, pontuação, mapas e jogos que você publicar, mensagens do chat global (apagadas após 2 dias) e resultados de duelos. O servidor fica no Supabase.
 
-**Serviços de terceiros:** quando você usa uma IA, o texto do pedido é enviado diretamente do seu celular para o serviço escolhido (Anthropic, Google, OpenAI, Groq e outros), com a sua chave. Cada serviço tem a sua própria política de privacidade. O multiplayer usa o serviço PeerJS para conectar dois celulares.
+**Serviços de terceiros:** quando você usa uma IA, o texto do pedido é enviado diretamente do seu celular para o serviço escolhido (Anthropic, Google, OpenAI, Groq e outros), com a sua chave. Cada serviço tem a sua própria política de privacidade. Mensagens das salas de co-criação são apagadas após 1 dia.
 
 **Seus direitos:** em Nuvem → Excluir minha conta, você apaga a conta e tudo que está associado a ela. Para outros pedidos, escreva para o contato acima.
 
